@@ -62,6 +62,7 @@ class MuPiBoxMediaPlayer(MuPiBoxEntity, MediaPlayerEntity):
             "previous": MediaPlayerEntityFeature.PREVIOUS_TRACK,
             "seek": MediaPlayerEntityFeature.SEEK,
             "set_volume": MediaPlayerEntityFeature.VOLUME_SET,
+            "favorites": MediaPlayerEntityFeature.BROWSE_MEDIA | MediaPlayerEntityFeature.PLAY_MEDIA,
         }
         flags = MediaPlayerEntityFeature(0)
         for capability, feature in mapping.items():
@@ -112,6 +113,7 @@ class MuPiBoxMediaPlayer(MuPiBoxEntity, MediaPlayerEntity):
             return MediaPlayerState.IDLE
         return {
             "playing": MediaPlayerState.PLAYING,
+            "buffering": MediaPlayerState.BUFFERING,
             "paused": MediaPlayerState.PAUSED,
             "stopped": MediaPlayerState.IDLE,
             "error": MediaPlayerState.IDLE,
@@ -288,6 +290,12 @@ class MuPiBoxMediaPlayer(MuPiBoxEntity, MediaPlayerEntity):
         **kwargs: Any,
     ) -> None:
         del media_type, kwargs
+        if self.entry.data.get("protocol") == "ha_v1":
+            if not media_id.startswith("favorite:") or not self._has_favorites:
+                raise HomeAssistantError("Only saved MuPiBox favorites can be played")
+            await box_call(self.api.async_play_favorite(media_id.removeprefix("favorite:")))
+            await self._refresh()
+            return
         if media_id.startswith("spotify:"):
             await box_call(self.api.async_spotify_command("play", uri=media_id))
             await self._refresh()
@@ -309,12 +317,36 @@ class MuPiBoxMediaPlayer(MuPiBoxEntity, MediaPlayerEntity):
             return
         raise HomeAssistantError(f"Unknown MuPiBox media id: {media_id}")
 
+    @property
+    def _has_favorites(self) -> bool:
+        return bool(self.coordinator.data and "favorites" in
+                    self.coordinator.data.info.get("capabilities", []))
+
     async def async_browse_media(
         self,
         media_content_type: str | None = None,
         media_content_id: str | None = None,
     ) -> BrowseMedia:
         del media_content_type
+        if self.entry.data.get("protocol") == "ha_v1":
+            if not self._has_favorites or media_content_id not in (None, "", "root"):
+                raise HomeAssistantError("MuPiBox favorites unavailable")
+            items = await box_call(self.api.async_get_favorites())
+            return BrowseMedia(
+                media_class=MediaClass.DIRECTORY,
+                media_content_id="root",
+                media_content_type=MediaType.MUSIC,
+                title="MuPiBox Favorites",
+                can_play=False,
+                can_expand=True,
+                children=[
+                    BrowseMedia(media_class=MediaClass.TRACK,
+                                media_content_id="favorite:" + item["id"],
+                                media_content_type=MediaType.MUSIC,
+                                title=item["title"], can_play=True, can_expand=False)
+                    for item in items
+                ],
+            )
         if media_content_id in (None, "", "root"):
             children = []
             for folder in self.coordinator.data.library:

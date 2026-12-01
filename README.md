@@ -5,7 +5,7 @@ Official HACS custom integration for **MuPiBox Classic and MuPiBox NG**.
 **Maintainer:** Olaf Splitt ([@splitti](https://github.com/splitti))  
 **Website:** https://mupibox.de  
 **Project documentation:** https://docs.mupibox.de  
-**Integration version in `manifest.json`:** **0.5.3** (19 October 2026)  
+**Integration version in `manifest.json`:** **0.5.4** (2 December 2026)
 **Repository:** https://github.com/splitti/MuPiBox-homeassistant
 
 The integration has its **own version numbers**, independently of the MuPiBox Classic and NG firmware versions. The installed HACS version is determined by the latest published release; the version above is the version currently declared in the main branch.
@@ -38,11 +38,12 @@ The [versioned Classic/NG API contract](docs/classic-api-contract.md) defines re
 
 If the integration does not appear immediately in HACS, refresh HACS's catalog and try again. Older instructions describing HACS **Custom repositories** are only a fallback, not the normal installation path.
 
-## Features in secure API v1 (0.5.3)
+## Features in secure API v1 (0.5.4)
 
 | Feature | Availability |
 | --- | --- |
 | Play, pause, stop, next/previous, seek, volume; currently playing title and provider | Included with `read` / `control`, if the box exposes playback |
+| Browse and play saved favorites via media browser | Requires the firmware capability `favorites` (NG alpha.92), existing `read` / `control` scopes |
 | Battery percentage, charging, MuPiHAT current/voltage/temperature | When supported and reported by the box; absent hardware is not shown as zero |
 | Wi-Fi connectivity/signal, network status, CPU/RAM/storage, CPU temperature | Diagnostics where the box reports values |
 | Operating state (playing, in use, idle, display off, standby), software version | Where firmware supplies these fields |
@@ -54,6 +55,8 @@ If the integration does not appear immediately in HACS, refresh HACS's catalog a
 | Power-off timer (0–720 minutes; `0` cancels) and “Power off at” sensor | Only when firmware advertises `sleep_timer`. Setting requires `power`; reading the end timestamp requires `read` |
 
 The power-off timer shuts down the **whole device**, not just playback. It is distinct from parental-control playback limits. See [Classic sleep-timer firmware notes](docs/CLASSIC_SLEEP_TIMER.md).
+
+**Favorites:** Open the MuPiBox media player and choose Browse media. Only directly playable saved favorites are listed. For automations, select a favorite in the media picker or use its opaque `favorite:<id>` with `media_player.play_media`.
 
 **Not yet mapped over secure API v1:** legacy HTTP library browsing, library-rescan button, UI-restart button and detailed individual provider-status sensors. Do not assume these controls exist in a newly paired Classic/NG device just because they appear in an older dashboard.
 

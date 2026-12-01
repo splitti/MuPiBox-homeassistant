@@ -1,6 +1,14 @@
 # Changelog
 
 
+## 0.5.4
+
+- Secure API v1: browse and play saved playable favorites using the media player,
+  when the box advertises the favorites capability (NG 0.2.0-alpha.92).
+- Uses existing read/control scopes, opaque favorite IDs and verified TLS;
+  arbitrary URLs are not accepted. Older firmware and legacy integrations
+  retain their previous behavior.
+
 ## 0.5.3
 
 - Distinguishable discovery cards: Classic versus NG plus the advertised box

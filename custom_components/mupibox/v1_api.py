@@ -19,6 +19,9 @@ from .api import (
 )
 
 
+from .favorites_contract import normalize_favorites, validate_favorite_id
+
+
 class MuPiBoxV1Client(MuPiBoxApiClient):
     """V1 over per-device CA-verified HTTPS with a scoped bearer token."""
 
@@ -114,6 +117,22 @@ class MuPiBoxV1Client(MuPiBoxApiClient):
             "name": raw.get("name"),
             "web_url": raw.get("web_url"),
         }
+
+    async def async_get_favorites(self) -> list[dict[str, Any]]:
+        raw = await self._v1("GET", "favorites")
+        try:
+            return normalize_favorites(raw)
+        except ValueError as exc:
+            raise MuPiBoxApiError(str(exc)) from exc
+
+    async def async_play_favorite(self, favorite_id: str) -> None:
+        try:
+            validate_favorite_id(favorite_id)
+        except ValueError as exc:
+            raise MuPiBoxApiError(str(exc)) from exc
+        await self._v1("POST", "favorites/play", {"id": favorite_id})
+        async with self._state_lock:
+            self._state_cache = None
 
     async def async_get_status(self) -> dict[str, Any]:
         raw = await self._state()
