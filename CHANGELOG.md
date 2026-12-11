@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.5
+
+- Shared Classic/NG app playtime sensors, daily and bonus minutes, active/exhausted states, and +15/+30 minute and reset buttons.
+- Capability-gated entities; older firmware and existing read/control pairings retain their previous behavior. Grant `parental_control` explicitly through secure pairing or Configure.
+- Validate actual scope grants; reject unexpected permissions and revoke rejected replacement credentials where possible. Do not follow HTTPS API redirects.
+- Add contract, Home Assistant runtime and local verified HTTPS tests. Classic/NG physical-device validation remains pending; app-time features require firmware advertising `parental_app_time`.
 
 ## 0.5.4
 

@@ -32,13 +32,13 @@ The [versioned Classic/NG API contract](docs/classic-api-contract.md) defines re
 4. Ensure **Smart Home / automatic discovery** is enabled on the MuPiBox. Open **Settings → Devices & services** in Home Assistant and select the discovered box. Alternatively, choose **Add integration → MuPiBox** and enter its hostname/IP and **HTTPS port 8443**.
 5. On the MuPiBox, open **Admin → Smart Home → Home Assistant sicher koppeln** (equivalent label on Classic). Enable local pairing approval.
 6. Compare the **64-character SHA-256 SPKI fingerprint** displayed in the box's Admin interface with the fingerprint requested by Home Assistant. Copy/paste or enter it only after confirming it matches. This checks the box's TLS identity independently from mDNS.
-7. Choose any additional permissions (`notify` for display messages/TTS and/or `power` for reboot, shutdown and the optional power-off timer), approve pairing locally and enter the **six-digit code shown on the box** in Home Assistant. The code is valid for up to five minutes.
+7. Choose any additional permissions (`notify` for display messages/TTS, `power` for reboot, shutdown and the optional power-off timer, and `parental_control` for app-time changes on supported firmware), approve pairing locally and enter the **six-digit code shown on the box** in Home Assistant. The code is valid for up to five minutes.
 
 **No MuPiBox Admin password is required for a new secure API v1 pairing.** HACS only installs/updates the integration; secure pairing takes place through Home Assistant.
 
 If the integration does not appear immediately in HACS, refresh HACS's catalog and try again. Older instructions describing HACS **Custom repositories** are only a fallback, not the normal installation path.
 
-## Features in secure API v1 (0.5.4)
+## Features in secure API v1 (0.5.5)
 
 | Feature | Availability |
 | --- | --- |
@@ -53,6 +53,8 @@ If the integration does not appear immediately in HACS, refresh HACS's catalog a
 | Display a message or make a TTS announcement | Additional **`notify`** permission |
 | Reboot or shut down the box | Additional **`power`** permission |
 | Power-off timer (0–720 minutes; `0` cancels) and “Power off at” sensor | Only when firmware advertises `sleep_timer`. Setting requires `power`; reading the end timestamp requires `read` |
+| App playtime: used and remaining seconds, configured limit and bonus minutes, active/exhausted status | Requires `parental_app_time`; read-only scope is sufficient |
+| Add 15/30 minutes or reset today’s app playtime | Requires `parental_app_time` and explicit `parental_control` permission |
 
 The power-off timer shuts down the **whole device**, not just playback. It is distinct from parental-control playback limits. See [Classic sleep-timer firmware notes](docs/CLASSIC_SLEEP_TIMER.md).
 
@@ -62,7 +64,7 @@ The power-off timer shuts down the **whole device**, not just playback. It is di
 
 ### Extend permissions later (without losing entities)
 
-Open **Settings → Devices & services → MuPiBox → Configure**, choose notifications/TTS and/or power, approve a fresh pairing on the box and enter the new six-digit code. The integration updates the existing configuration entry, preserving its device identity and Home Assistant entity registry IDs. Existing tokens are **not silently given additional permissions**.
+Open **Settings → Devices & services → MuPiBox → Configure**, choose notifications/TTS, power and/or parental control on supported firmware, approve a fresh pairing on the box and enter the new six-digit code. The integration updates the existing configuration entry, preserving its device identity and Home Assistant entity registry IDs. Existing tokens are **not silently given additional permissions**.
 
 ## Existing legacy HTTP installations
 
@@ -86,3 +88,7 @@ Download a released version and copy `custom_components/mupibox` to `<Home Assis
 The repository includes HACS and Hassfest validation workflows. Report problems and firmware incompatibilities in [GitHub Issues](https://github.com/splitti/MuPiBox-homeassistant/issues), including integration version, box generation, box firmware version and the unsupported capability (without fingerprints, pairing codes or tokens).
 
 MIT License — see [LICENSE](LICENSE).
+
+### Optional app time / parental controls
+
+On firmware advertising `parental_app_time`, HA exposes used and remaining seconds, configured limit and bonus minutes, active and exhausted binary sensors. With separately approved `parental_control` pairing permission, three buttons extend by 15/30 minutes or reset today's usage and bonus. Unrestricted time has no numeric remaining value. Do not grant child accounts access to these controls. Hidden entities or dashboards are not an authorization boundary. Classic test firmware `5.1.5-app-time-test.1` implements this API; other firmware must advertise the capability. NG requires the corresponding firmware release. Physical-device validation is still pending. Older firmware remains supported without these entities. Reload the integration after a compatible firmware update.

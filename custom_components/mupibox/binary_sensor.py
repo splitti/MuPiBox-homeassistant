@@ -24,13 +24,16 @@ async def async_setup_entry(
         # Only report sensors supported by the authenticated v1 state schema.
         # External power comes from the optional MuPiHAT fields and stays
         # unavailable without them; Spotify and TTS status are not fabricated.
-        async_add_entities([
+        entities = [
             MuPiBoxOnlineBinarySensor(entry),
             MuPiBoxWiFiBinarySensor(entry),
             MuPiBoxChargingBinarySensor(entry),
             MuPiBoxExternalPowerBinarySensor(entry),
             MuPiBoxV1UpdateBinarySensor(entry),
-        ])
+        ]
+        if "parental_app_time" in entry.runtime_data.coordinator.data.info.get("capabilities", []):
+            entities.extend(MuPiBoxAppTimeBinarySensor(entry, key) for key in ("limit_active", "exhausted"))
+        async_add_entities(entities)
         return
     async_add_entities(
         [
@@ -176,3 +179,18 @@ class MuPiBoxV1UpdateBinarySensor(MuPiBoxEntity, BinarySensorEntity):
         data = self.coordinator.data.update
         release = data.get("release")
         return {"channel": data.get("channel"), "release": release.get("version") if isinstance(release, dict) else None}
+
+
+class MuPiBoxAppTimeBinarySensor(MuPiBoxEntity, BinarySensorEntity):
+    def __init__(self, entry: MuPiBoxConfigEntry, key: str) -> None:
+        super().__init__(entry, f"app_time_{key}")
+        self._key = key
+        self._attr_translation_key = f"app_time_{key}"
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._key in self.coordinator.data.parental_app_time
+
+    @property
+    def is_on(self) -> bool | None:
+        return self.coordinator.data.parental_app_time.get(self._key)

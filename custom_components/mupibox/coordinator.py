@@ -42,6 +42,7 @@ class MuPiBoxData:
     library: list[dict[str, Any]] = field(default_factory=list)
     update: dict[str, Any] = field(default_factory=dict)
     sleep_timer: dict[str, Any] = field(default_factory=dict)
+    parental_app_time: dict[str, Any] = field(default_factory=dict)
 
 
 class MuPiBoxCoordinator(DataUpdateCoordinator[MuPiBoxData]):
@@ -115,6 +116,13 @@ class MuPiBoxCoordinator(DataUpdateCoordinator[MuPiBoxData]):
                 except MuPiBoxApiError as err:
                     _LOGGER.warning("Could not read power-off timer: %s", err)
 
+            parental_app_time: dict[str, Any] = {}
+            if self._is_v1 and "parental_app_time" in info.get("capabilities", []):
+                try:
+                    parental_app_time = await self.api.async_get_parental_app_time()
+                except MuPiBoxApiError:
+                    _LOGGER.debug("Could not read parental app time")
+
             auth = self._cached.auth
             if not auth or now - self._last_auth >= AUTH_UPDATE_INTERVAL_SECONDS:
                 auth = await self.api.async_get_admin_auth()
@@ -151,6 +159,7 @@ class MuPiBoxCoordinator(DataUpdateCoordinator[MuPiBoxData]):
             library=library,
             update=update,
             sleep_timer=sleep_timer,
+            parental_app_time=parental_app_time,
         )
         return self._cached
 

@@ -82,7 +82,10 @@ class MuPiBoxV1Client(MuPiBoxApiClient):
                     ssl=await self._context(),
                     json=data,
                     headers=headers,
+                    allow_redirects=False,
                 ) as response:
+                    if 300 <= response.status < 400:
+                        raise MuPiBoxApiError("Unexpected v1 redirect", status=response.status)
                     if response.content_type != "application/json":
                         raise MuPiBoxApiError("Invalid v1 response format")
                     payload = await response.json()
@@ -240,6 +243,7 @@ class MuPiBoxV1Client(MuPiBoxApiClient):
                     f"{self.base_url}/api/ha/v1/screenshot",
                     ssl=await self._context(),
                     headers={"Authorization": f"Bearer {self._token}"},
+                    allow_redirects=False,
                 ) as response:
                     if response.status != 200 or response.content_type != "image/png":
                         raise MuPiBoxApiError("Screenshot unavailable", status=response.status)
@@ -257,6 +261,25 @@ class MuPiBoxV1Client(MuPiBoxApiClient):
 
     async def async_get_update(self) -> dict[str, Any]:
         return await self._v1("GET", "update")
+
+    async def async_get_parental_app_time(self) -> dict[str, Any]:
+        from .app_time_contract import normalize_app_time
+
+        raw = await self._state()
+        try:
+            return normalize_app_time(raw.get("parental_app_time"))
+        except ValueError as error:
+            raise MuPiBoxApiError("Invalid parental app time state") from error
+
+    async def async_parental_app_time_action(self, action: str, minutes: int = 0) -> None:
+        from .app_time_contract import validate_action
+
+        validate_action(action, minutes)
+        try:
+            await self._v1("POST", "parental/app-time/action", {"action": action, "minutes": minutes})
+        finally:
+            async with self._state_lock:
+                self._state_cache = None
 
     async def async_get_sleep_timer(self) -> dict[str, Any]:
         from .sleep_timer_contract import normalize_sleep_timer
