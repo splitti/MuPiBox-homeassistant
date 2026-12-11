@@ -86,3 +86,7 @@ Download a released version and copy `custom_components/mupibox` to `<Home Assis
 The repository includes HACS and Hassfest validation workflows. Report problems and firmware incompatibilities in [GitHub Issues](https://github.com/splitti/MuPiBox-homeassistant/issues), including integration version, box generation, box firmware version and the unsupported capability (without fingerprints, pairing codes or tokens).
 
 MIT License — see [LICENSE](LICENSE).
+
+### Optional app time / parental controls
+
+On firmware advertising `parental_app_time`, HA exposes used and remaining seconds, configured limit and bonus minutes, active and exhausted binary sensors. With separately approved `parental_control` pairing permission, three buttons extend by 15/30 minutes or reset today's usage and bonus. Unrestricted time has no numeric remaining value. Do not grant child accounts access to these controls. Classic requires firmware implementation of the same API; older firmware remains supported without these entities. Reload the integration after a compatible firmware update.

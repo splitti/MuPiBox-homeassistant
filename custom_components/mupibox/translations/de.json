@@ -20,7 +20,8 @@
         "data": {
           "fingerprint": "Fingerprint aus MuPiBox Admin → Smart Home",
           "allow_power": "Neustart und Ausschalten erlauben",
-          "allow_notify": "TTS und Displaynachrichten erlauben"
+          "allow_notify": "TTS und Displaynachrichten erlauben",
+          "allow_parental_control": "Änderungen der App-Spielzeit erlauben (nur unterstützte Firmware)"
         }
       },
       "v1_start": {
@@ -58,6 +59,12 @@
       },
       "tts_enabled": {
         "name": "Sprachausgabe aktiv"
+      },
+      "app_time_limit_active": {
+        "name": "App-Zeitlimit aktiv"
+      },
+      "app_time_exhausted": {
+        "name": "App-Zeit aufgebraucht"
       }
     },
     "button": {
@@ -72,6 +79,15 @@
       },
       "power_off": {
         "name": "Box ausschalten"
+      },
+      "app_time_extend_15": {
+        "name": "+15 Min App-Zeit"
+      },
+      "app_time_extend_30": {
+        "name": "+30 Min App-Zeit"
+      },
+      "app_time_reset": {
+        "name": "App-Zeit heute zurücksetzen"
       }
     },
     "sensor": {
@@ -90,6 +106,18 @@
       },
       "sleep_timer_ends_at": {
         "name": "Ausschalten um"
+      },
+      "app_time_used_seconds_today": {
+        "name": "App-Zeit heute verbraucht"
+      },
+      "app_time_remaining_seconds_today": {
+        "name": "App-Zeit verbleibend"
+      },
+      "app_time_extension_minutes": {
+        "name": "App-Bonuszeit heute"
+      },
+      "app_time_limit_minutes": {
+        "name": "App-Tageslimit"
       }
     },
     "select": {
@@ -118,7 +146,8 @@
         "description": "Berechtigungen dieser Box erneuern, ohne Gerät oder Entitäten zu löschen. Die Box muss erneut lokal freigegeben werden.",
         "data": {
           "allow_notify": "TTS und Displaynachrichten erlauben",
-          "allow_power": "Neustart und Ausschalten erlauben"
+          "allow_power": "Neustart und Ausschalten erlauben",
+          "allow_parental_control": "Änderungen der App-Spielzeit erlauben (nur unterstützte Firmware)"
         }
       },
       "approve": {

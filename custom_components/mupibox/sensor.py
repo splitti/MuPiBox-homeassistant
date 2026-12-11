@@ -52,6 +52,8 @@ async def async_setup_entry(
         ]
         if "sleep_timer" in entry.runtime_data.coordinator.data.info.get("capabilities", []):
             entities.append(MuPiBoxSleepTimerEndSensor(entry))
+        if "parental_app_time" in entry.runtime_data.coordinator.data.info.get("capabilities", []):
+            entities.extend(MuPiBoxAppTimeSensor(entry, key) for key in ("used_seconds_today", "remaining_seconds_today", "extension_minutes", "limit_minutes"))
         async_add_entities(entities)
         return
     entities: list[SensorEntity] = [
@@ -408,3 +410,24 @@ class MuPiBoxSleepTimerEndSensor(MuPiBoxEntity, SensorEntity):
     def native_value(self):
         timer = self.coordinator.data.sleep_timer
         return end_datetime(timer) if timer else None
+
+
+class MuPiBoxAppTimeSensor(MuPiBoxEntity, SensorEntity):
+    """Expose the authoritative box quota, without a local counter."""
+
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, entry: MuPiBoxConfigEntry, key: str) -> None:
+        super().__init__(entry, f"app_time_{key}")
+        self._key = key
+        self._attr_translation_key = f"app_time_{key}"
+        self._attr_native_unit_of_measurement = "s" if "seconds" in key else "min"
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._key in self.coordinator.data.parental_app_time
+
+    @property
+    def native_value(self) -> int | None:
+        return self.coordinator.data.parental_app_time.get(self._key)

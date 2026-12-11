@@ -20,7 +20,8 @@
         "data": {
           "fingerprint": "Fingerprint from MuPiBox Admin → Smart Home",
           "allow_power": "Allow reboot and shutdown",
-          "allow_notify": "Allow TTS and display notifications"
+          "allow_notify": "Allow TTS and display notifications",
+          "allow_parental_control": "Allow changing app play time (supported firmware only)"
         }
       },
       "v1_start": {
@@ -58,6 +59,12 @@
       },
       "tts_enabled": {
         "name": "Voice output enabled"
+      },
+      "app_time_limit_active": {
+        "name": "App time limit active"
+      },
+      "app_time_exhausted": {
+        "name": "App time exhausted"
       }
     },
     "button": {
@@ -72,6 +79,15 @@
       },
       "power_off": {
         "name": "Power off box"
+      },
+      "app_time_extend_15": {
+        "name": "+15 min app time"
+      },
+      "app_time_extend_30": {
+        "name": "+30 min app time"
+      },
+      "app_time_reset": {
+        "name": "Reset app time today"
       }
     },
     "sensor": {
@@ -90,6 +106,18 @@
       },
       "sleep_timer_ends_at": {
         "name": "Power off at"
+      },
+      "app_time_used_seconds_today": {
+        "name": "App time used today"
+      },
+      "app_time_remaining_seconds_today": {
+        "name": "App time remaining"
+      },
+      "app_time_extension_minutes": {
+        "name": "App bonus time today"
+      },
+      "app_time_limit_minutes": {
+        "name": "App daily limit"
       }
     },
     "select": {
@@ -118,7 +146,8 @@
         "description": "Renew permissions without deleting the device or entities. Local box approval is required.",
         "data": {
           "allow_notify": "Allow TTS and display messages",
-          "allow_power": "Allow restart and shutdown"
+          "allow_power": "Allow restart and shutdown",
+          "allow_parental_control": "Allow changing app play time (supported firmware only)"
         }
       },
       "approve": {

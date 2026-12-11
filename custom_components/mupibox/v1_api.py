@@ -258,6 +258,25 @@ class MuPiBoxV1Client(MuPiBoxApiClient):
     async def async_get_update(self) -> dict[str, Any]:
         return await self._v1("GET", "update")
 
+    async def async_get_parental_app_time(self) -> dict[str, Any]:
+        from .app_time_contract import normalize_app_time
+
+        raw = await self._state()
+        try:
+            return normalize_app_time(raw.get("parental_app_time"))
+        except ValueError as error:
+            raise MuPiBoxApiError("Invalid parental app time state") from error
+
+    async def async_parental_app_time_action(self, action: str, minutes: int = 0) -> None:
+        from .app_time_contract import validate_action
+
+        validate_action(action, minutes)
+        try:
+            await self._v1("POST", "parental/app-time/action", {"action": action, "minutes": minutes})
+        finally:
+            async with self._state_lock:
+                self._state_cache = None
+
     async def async_get_sleep_timer(self) -> dict[str, Any]:
         from .sleep_timer_contract import normalize_sleep_timer
 

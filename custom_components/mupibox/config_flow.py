@@ -65,6 +65,7 @@ class MuPiBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._v1_pairing_id = ""
         self._v1_allow_power = False
         self._v1_allow_notify = False
+        self._v1_allow_parental_control = False
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -165,6 +166,7 @@ class MuPiBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             self._v1_allow_power = bool(user_input.get("allow_power", False))
             self._v1_allow_notify = bool(user_input.get("allow_notify", False))
+            self._v1_allow_parental_control = bool(user_input.get("allow_parental_control", False))
             if normalized_fingerprint(str(user_input["fingerprint"])) != self._v1_fingerprint:
                 errors["base"] = "invalid_fingerprint"
             else:
@@ -181,7 +183,7 @@ class MuPiBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     return await self.async_step_v1_start()
         return self.async_show_form(
             step_id="v1_trust",
-            data_schema=vol.Schema({vol.Required("fingerprint"): str, vol.Optional("allow_power", default=False): bool, vol.Optional("allow_notify", default=False): bool}),
+            data_schema=vol.Schema({vol.Required("fingerprint"): str, vol.Optional("allow_power", default=False): bool, vol.Optional("allow_notify", default=False): bool, vol.Optional("allow_parental_control", default=False): bool}),
             errors=errors,
             description_placeholders={"name": self._v1_name},
         )
@@ -210,7 +212,7 @@ class MuPiBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 {
                     "client_name": "Home Assistant",
                     "client_id": self._v1_client_id,
-                    "requested_scopes": ["read", "control"] + (["power"] if self._v1_allow_power else []) + (["notify"] if self._v1_allow_notify else []),
+                    "requested_scopes": ["read", "control"] + (["power"] if self._v1_allow_power else []) + (["notify"] if self._v1_allow_notify else []) + (["parental_control"] if self._v1_allow_parental_control else []),
                 },
             )
         except (MuPiBoxApiError, MuPiBoxAuthenticationError, MuPiBoxCannotConnect):
@@ -317,6 +319,8 @@ class MuPiBoxOptionsFlow(config_entries.OptionsFlow):
                 self._requested_scopes.append("notify")
             if user_input.get("allow_power"):
                 self._requested_scopes.append("power")
+            if user_input.get("allow_parental_control"):
+                self._requested_scopes.append("parental_control")
             return await self.async_step_approve()
         existing = self._entry.data.get("scopes", [])
         return self.async_show_form(
@@ -324,6 +328,7 @@ class MuPiBoxOptionsFlow(config_entries.OptionsFlow):
             data_schema=vol.Schema({
                 vol.Required("allow_notify", default="notify" in existing): bool,
                 vol.Required("allow_power", default="power" in existing): bool,
+                vol.Optional("allow_parental_control", default="parental_control" in existing): bool,
             }),
             errors=errors,
         )
