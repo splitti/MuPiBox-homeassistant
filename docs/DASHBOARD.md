@@ -1,6 +1,6 @@
 # MuPiBox dashboard templates
 
-These examples are designed for the MuPiBox Home Assistant integration **0.5.5**, with compatibility notes for older legacy connections.
+These examples are designed for the MuPiBox Home Assistant integration **0.5.6**, with compatibility notes for older legacy connections.
 
 ## Dependencies
 
@@ -22,7 +22,7 @@ The **Audio output** selector in secure v1 uses the normal `read` and `control` 
 
 After [official HACS installation](../README.md), new MuPiBox Classic/NG devices pair through **HTTPS API v1 on port 8443**, not the old HTTP port. The box determines which capabilities and measurements it provides. The following examples are **templates**, not a guarantee that every box exposes every entity.
 
-| Card or entity | Secure v1 0.5.5 |
+| Card or entity | Secure v1 0.5.6 |
 | --- | --- |
 | Player, battery, network/Wi-Fi, system diagnostics, operating state, audio output, display screenshot | Yes, when reported/supported by the box |
 | Display message / spoken announcement | Only when pairing includes the optional `notify` scope |
@@ -32,6 +32,9 @@ After [official HACS installation](../README.md), new MuPiBox Classic/NG devices
 | Saved favorites in the media browser | Only with the `favorites` capability |
 | App-time sensors and status | Only with the `parental_app_time` capability |
 | App-time bonus/reset buttons | Also require explicit `parental_control` permission |
+| Active user profile | Only with `users` capability |
+| Profile selector | `users_select` and explicit `user_profile_control` permission |
+| Weekday app-time limits | `parental_app_time_settings` and explicit `parental_settings` permission |
 | UI restart, library rescan and full media library browser | **Legacy HTTP only** |
 
 Remove unsupported cards and references from the examples below. Otherwise Home Assistant will show “Entity not found” for legitimate v1 pairings. The separate `notify` and `power` scopes can be enabled in **Settings → Devices & services → MuPiBox → Configure**, followed by local approval and a new six-digit code, without deleting the existing device.

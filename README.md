@@ -38,7 +38,7 @@ The [versioned Classic/NG API contract](docs/classic-api-contract.md) defines re
 
 If the integration does not appear immediately in HACS, refresh HACS's catalog and try again. Older instructions describing HACS **Custom repositories** are only a fallback, not the normal installation path.
 
-## Features in secure API v1 (0.5.5)
+## Features in secure API v1 (0.5.6)
 
 | Feature | Availability |
 | --- | --- |
@@ -55,6 +55,9 @@ If the integration does not appear immediately in HACS, refresh HACS's catalog a
 | Power-off timer (0–720 minutes; `0` cancels) and “Power off at” sensor | Only when firmware advertises `sleep_timer`. Setting requires `power`; reading the end timestamp requires `read` |
 | App playtime: used and remaining seconds, configured limit and bonus minutes, active/exhausted status | Requires `parental_app_time`; read-only scope is sufficient |
 | Add 15/30 minutes or reset today’s app playtime | Requires `parental_app_time` and explicit `parental_control` permission |
+| Active user profile | Requires `users` (Classic; only while profiles are enabled) |
+| Select user profile | Requires `users_select` and explicit `user_profile_control` grant; bypasses local profile PIN just like parent tools |
+| Persistent weekday app time limits | Requires `parental_app_time_settings` and explicit `parental_settings` grant |
 
 The power-off timer shuts down the **whole device**, not just playback. It is distinct from parental-control playback limits. See [Classic sleep-timer firmware notes](docs/CLASSIC_SLEEP_TIMER.md).
 
@@ -92,3 +95,7 @@ MIT License — see [LICENSE](LICENSE).
 ### Optional app time / parental controls
 
 On firmware advertising `parental_app_time`, HA exposes used and remaining seconds, configured limit and bonus minutes, active and exhausted binary sensors. With separately approved `parental_control` pairing permission, three buttons extend by 15/30 minutes or reset today's usage and bonus. Unrestricted time has no numeric remaining value. Do not grant child accounts access to these controls. Hidden entities or dashboards are not an authorization boundary. Classic test firmware `5.1.5-app-time-test.1` implements this API; other firmware must advertise the capability. NG requires the corresponding firmware release. Physical-device validation is still pending. Older firmware remains supported without these entities. Reload the integration after a compatible firmware update.
+
+### Profile and weekday controls (0.5.6)
+
+Read-only Classic profile reporting works with firmware advertising `users`. The selector requires the additional firmware capability `users_select` and separate opt-in `user_profile_control`, which permits switching profiles without the local profile PIN. The seven weekday number entities require `parental_app_time_settings` and `parental_settings`. Zero minutes means unlimited for that day; changing the number does not enable/disable parental control, alter app selection, or reset usage or bonus. Older firmware does not expose these new controls. Configure a new pairing grant only after the firmware implements the corresponding capability; existing permissions are never upgraded automatically. Firmware PRs: Classic #215 and NG #226; hardware validation pending. Keep privileged controls restricted to trusted parent accounts.

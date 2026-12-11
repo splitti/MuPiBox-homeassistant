@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.6
+
+- Active Classic user profile sensor and optional profile selector for firmware advertising `users_select` (NG has no user profiles API yet).
+- Seven independently writable weekday app-time limits on firmware advertising `parental_app_time_settings`.
+- Separate opt-in `parental_settings` and `user_profile_control` pairing grants; the existing `parental_control` scope cannot change permanent limits or switch profiles.
+- No new writable entities on older firmware; reading Classic profiles uses the existing `users` capability.
+- Profile and settings firmware changes are pending release/hardware validation (Classic #215, NG #226).
+
 ## 0.5.5
 
 - Shared Classic/NG app playtime sensors, daily and bonus minutes, active/exhausted states, and +15/+30 minute and reset buttons.

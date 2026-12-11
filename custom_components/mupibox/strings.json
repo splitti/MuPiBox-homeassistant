@@ -21,7 +21,9 @@
           "fingerprint": "Fingerprint from MuPiBox Admin → Smart Home",
           "allow_power": "Allow reboot and shutdown",
           "allow_notify": "Allow TTS and display notifications",
-          "allow_parental_control": "Allow changing app play time (supported firmware only)"
+          "allow_parental_control": "Allow app time extensions and reset (supported firmware only)",
+          "allow_parental_settings": "Allow editing persistent app time weekday limits (supported firmware only)",
+          "allow_user_profile_control": "Allow switching user profiles without local PIN (supported firmware only)"
         }
       },
       "v1_start": {
@@ -118,11 +120,17 @@
       },
       "app_time_limit_minutes": {
         "name": "App daily limit"
+      },
+      "active_user_profile": {
+        "name": "Active user profile"
       }
     },
     "select": {
       "audio_output": {
         "name": "Audio output"
+      },
+      "user_profile": {
+        "name": "Select user profile"
       }
     },
     "notify": {
@@ -136,6 +144,27 @@
     "number": {
       "sleep_timer": {
         "name": "Sleep timer"
+      },
+      "app_time_limit_mon": {
+        "name": "App time limit Monday"
+      },
+      "app_time_limit_tue": {
+        "name": "App time limit Tuesday"
+      },
+      "app_time_limit_wed": {
+        "name": "App time limit Wednesday"
+      },
+      "app_time_limit_thu": {
+        "name": "App time limit Thursday"
+      },
+      "app_time_limit_fri": {
+        "name": "App time limit Friday"
+      },
+      "app_time_limit_sat": {
+        "name": "App time limit Saturday"
+      },
+      "app_time_limit_sun": {
+        "name": "App time limit Sunday"
       }
     }
   },
@@ -147,7 +176,9 @@
         "data": {
           "allow_notify": "Allow TTS and display messages",
           "allow_power": "Allow restart and shutdown",
-          "allow_parental_control": "Allow changing app play time (supported firmware only)"
+          "allow_parental_control": "Allow app time extensions and reset (supported firmware only)",
+          "allow_parental_settings": "Allow editing persistent app time weekday limits (supported firmware only)",
+          "allow_user_profile_control": "Allow switching user profiles without local PIN (supported firmware only)"
         }
       },
       "approve": {
