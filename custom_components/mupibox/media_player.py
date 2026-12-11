@@ -20,6 +20,7 @@ from homeassistant.util import dt as dt_util
 
 from . import MuPiBoxConfigEntry
 from .entity import MuPiBoxEntity, box_call
+from .media_contract import PROVIDERS, validate_media_id, validate_offset
 
 
 async def async_setup_entry(
@@ -63,6 +64,7 @@ class MuPiBoxMediaPlayer(MuPiBoxEntity, MediaPlayerEntity):
             "seek": MediaPlayerEntityFeature.SEEK,
             "set_volume": MediaPlayerEntityFeature.VOLUME_SET,
             "favorites": MediaPlayerEntityFeature.BROWSE_MEDIA | MediaPlayerEntityFeature.PLAY_MEDIA,
+            "media_browser": MediaPlayerEntityFeature.BROWSE_MEDIA | MediaPlayerEntityFeature.PLAY_MEDIA,
         }
         flags = MediaPlayerEntityFeature(0)
         for capability, feature in mapping.items():
@@ -291,9 +293,20 @@ class MuPiBoxMediaPlayer(MuPiBoxEntity, MediaPlayerEntity):
     ) -> None:
         del media_type, kwargs
         if self.entry.data.get("protocol") == "ha_v1":
-            if not media_id.startswith("favorite:") or not self._has_favorites:
-                raise HomeAssistantError("Only saved MuPiBox favorites can be played")
-            await box_call(self.api.async_play_favorite(media_id.removeprefix("favorite:")))
+            if "control" not in self.entry.data.get("scopes", []):
+                raise HomeAssistantError("MuPiBox control permission required")
+            if media_id.startswith("favorite:") and self._has_favorites:
+                await box_call(self.api.async_play_favorite(media_id.removeprefix("favorite:")))
+            elif media_id.startswith("media:") and self._has_media_browser:
+                try:
+                    _, parent, item = media_id.split(":")
+                    validate_media_id(parent, root=True)
+                    validate_media_id(item)
+                except ValueError as error:
+                    raise HomeAssistantError("Invalid MuPiBox media identifier") from error
+                await box_call(self.api.async_play_library_media(parent, item))
+            else:
+                raise HomeAssistantError("Only media offered by this MuPiBox can be played")
             await self._refresh()
             return
         if media_id.startswith("spotify:"):
@@ -322,6 +335,42 @@ class MuPiBoxMediaPlayer(MuPiBoxEntity, MediaPlayerEntity):
         return bool(self.coordinator.data and "favorites" in
                     self.coordinator.data.info.get("capabilities", []))
 
+    @property
+    def _has_media_browser(self) -> bool:
+        return bool(self.coordinator.data and "media_browser" in self.coordinator.data.info.get("capabilities", []))
+
+    @staticmethod
+    def _directory(media_id: str, title: str, children: list[BrowseMedia] | None = None) -> BrowseMedia:
+        return BrowseMedia(media_class=MediaClass.DIRECTORY, media_content_id=media_id,
+                           media_content_type=MediaType.MUSIC, title=title, can_play=False,
+                           can_expand=True, children=children)
+
+    async def _browse_secure_page(self, content_id: str) -> BrowseMedia:
+        try:
+            if content_id.startswith("page:"):
+                _, parent, offset_text = content_id.split(":")
+                offset = validate_offset(int(offset_text))
+            elif content_id.startswith("media:"):
+                _, ancestor, parent = content_id.split(":")
+                validate_media_id(ancestor, root=True)
+                validate_media_id(parent)
+                offset = 0
+            else:
+                raise ValueError("Invalid browse ID")
+            validate_media_id(parent, root=True)
+        except ValueError as error:
+            raise HomeAssistantError("Invalid MuPiBox browse identifier") from error
+        page = await box_call(self.api.async_browse_media_page(parent, offset))
+        control = "control" in self.entry.data.get("scopes", [])
+        children = [BrowseMedia(media_class={"album": MediaClass.ALBUM, "track": MediaClass.TRACK, "directory": MediaClass.DIRECTORY}[item["kind"]],
+                               media_content_id=f"media:{parent}:{item['id']}", media_content_type=MediaType.MUSIC,
+                               title=f"{item['title']} · {PROVIDERS[item['provider']]}",
+                               can_play=control and item["can_play"], can_expand=item["can_expand"])
+                    for item in page["items"]]
+        if page["next_offset"] is not None:
+            children.append(self._directory(f"page:{parent}:{page['next_offset']}", "Next page"))
+        return self._directory(content_id, "MuPiBox media", children)
+
     async def async_browse_media(
         self,
         media_content_type: str | None = None,
@@ -329,12 +378,19 @@ class MuPiBoxMediaPlayer(MuPiBoxEntity, MediaPlayerEntity):
     ) -> BrowseMedia:
         del media_content_type
         if self.entry.data.get("protocol") == "ha_v1":
-            if not self._has_favorites or media_content_id not in (None, "", "root"):
-                raise HomeAssistantError("MuPiBox favorites unavailable")
+            if self._has_media_browser:
+                if media_content_id in (None, "", "root"):
+                    if not self._has_favorites:
+                        return await self._browse_secure_page("page:root:0")
+                    return self._directory("root", "MuPiBox", [self._directory("favorites", "Favorites"), self._directory("page:root:0", "Media library")])
+                if media_content_id.startswith(("page:", "media:")):
+                    return await self._browse_secure_page(media_content_id)
+            if not self._has_favorites or media_content_id not in (None, "", "root", "favorites"):
+                raise HomeAssistantError("MuPiBox media unavailable")
             items = await box_call(self.api.async_get_favorites())
             return BrowseMedia(
                 media_class=MediaClass.DIRECTORY,
-                media_content_id="root",
+                media_content_id="favorites" if self._has_media_browser else "root",
                 media_content_type=MediaType.MUSIC,
                 title="MuPiBox Favorites",
                 can_play=False,
@@ -343,7 +399,7 @@ class MuPiBoxMediaPlayer(MuPiBoxEntity, MediaPlayerEntity):
                     BrowseMedia(media_class=MediaClass.TRACK,
                                 media_content_id="favorite:" + item["id"],
                                 media_content_type=MediaType.MUSIC,
-                                title=item["title"], can_play=True, can_expand=False)
+                                title=item["title"], can_play="control" in self.entry.data.get("scopes", []), can_expand=False)
                     for item in items
                 ],
             )

@@ -100,18 +100,21 @@ class MuPiBoxCoordinator(DataUpdateCoordinator[MuPiBoxData]):
                 except MuPiBoxApiError as err:
                     _LOGGER.debug("Could not refresh optional system metrics: %s", err)
 
-            providers = self._cached.providers
-            if not providers or now - self._last_providers >= PROVIDER_UPDATE_INTERVAL_SECONDS:
-                try:
-                    providers = await self.api.async_get_provider_status()
-                    self._last_providers = now
-                except MuPiBoxApiError as err:
-                    _LOGGER.debug("Could not refresh optional provider status: %s", err)
-
             info = self._cached.info
             if not info or now - self._last_info >= INFO_UPDATE_INTERVAL_SECONDS:
                 info = await self.api.async_get_info()
                 self._last_info = now
+
+            providers = self._cached.providers
+            if self._is_v1 and "provider_status" not in info.get("capabilities", []):
+                providers = {}
+            elif not self._last_providers or now - self._last_providers >= PROVIDER_UPDATE_INTERVAL_SECONDS:
+                self._last_providers = now
+                try:
+                    providers = await self.api.async_get_provider_status()
+                except MuPiBoxApiError:
+                    providers = {}
+                    _LOGGER.debug("Could not refresh optional provider status")
 
             sleep_timer: dict[str, Any] = {}
             if self._is_v1 and "sleep_timer" in info.get("capabilities", []):

@@ -38,7 +38,7 @@ The [versioned Classic/NG API contract](docs/classic-api-contract.md) defines re
 
 If the integration does not appear immediately in HACS, refresh HACS's catalog and try again. Older instructions describing HACS **Custom repositories** are only a fallback, not the normal installation path.
 
-## Features in secure API v1 (0.5.6)
+## Features in secure API v1 (0.5.7)
 
 | Feature | Availability |
 | --- | --- |
@@ -63,7 +63,7 @@ The power-off timer shuts down the **whole device**, not just playback. It is di
 
 **Favorites:** Open the MuPiBox media player and choose Browse media. Only directly playable saved favorites are listed. For automations, select a favorite in the media picker or use its opaque `favorite:<id>` with `media_player.play_media`.
 
-**Not yet mapped over secure API v1:** legacy HTTP library browsing, library-rescan button, UI-restart button and detailed individual provider-status sensors. Do not assume these controls exist in a newly paired Classic/NG device just because they appear in an older dashboard.
+**Not yet mapped over secure API v1:** complete upstream provider catalog browsing, library-rescan button and UI-restart button. Do not assume these controls exist in a newly paired Classic/NG device just because they appear in an older dashboard.
 
 ### Extend permissions later (without losing entities)
 
@@ -99,3 +99,9 @@ On firmware advertising `parental_app_time`, HA exposes used and remaining secon
 ### Profile and weekday controls (0.5.6)
 
 Read-only Classic profile reporting works with firmware advertising `users`. The selector requires the additional firmware capability `users_select` and separate opt-in `user_profile_control`, which permits switching profiles without the local profile PIN. The seven weekday number entities require `parental_app_time_settings` and `parental_settings`. Zero minutes means unlimited for that day; changing the number does not enable/disable parental control, alter app selection, or reset usage or bonus. Older firmware does not expose these new controls. Configure a new pairing grant only after the firmware implements the corresponding capability; existing permissions are never upgraded automatically. Firmware PRs: Classic #215 and NG #226; hardware validation pending. Keep privileged controls restricted to trusted parent accounts.
+
+### Secure media browser and provider status (0.5.7)
+
+On firmware advertising `media_browser`, open **Browse media** on the MuPiBox player. Saved favorites remain available. NG exposes configured local/NAS albums and their tracks, plus directly playable saved provider items (including native TIDAL only in already-authorized experimental builds). Classic exposes local albums and directly playable saved items of the active profile; Classic NAS, individual tracks and artist/series expansion are not yet supported. The box decides which media is available; Home Assistant never sends filesystem paths or arbitrary streaming URLs. Pages contain at most 50 items, and nothing scans the library on a fixed HA polling interval. The existing box playback policy remains authoritative.
+
+Provider sensors require `provider_status` and an advertised provider list. NG reports Spotify, Music Assistant, Jellyfin, Audible, Sendspin and, where supported, TIDAL. Classic reports Spotify/TIDAL/Jellyfin/Audible. A configured state does not establish a live connection. No account data, URLs or upstream error text are exposed. Firmware changes are in NG #227 / Classic #216. Real-device tests are outstanding; older firmware retains the previous entities and favorites behavior.

@@ -20,6 +20,7 @@ from .api import (
 
 
 from .favorites_contract import normalize_favorites, validate_favorite_id
+from .media_contract import normalize_media_page, normalize_provider_status, validate_media_id, validate_offset
 
 
 class MuPiBoxV1Client(MuPiBoxApiClient):
@@ -117,6 +118,7 @@ class MuPiBoxV1Client(MuPiBoxApiClient):
             "version": raw.get("software_version"),
             "generation": raw.get("generation"),
             "capabilities": raw.get("capabilities", []),
+            "provider_status_providers": raw.get("provider_status_providers", []),
             "name": raw.get("name"),
             "web_url": raw.get("web_url"),
         }
@@ -219,7 +221,29 @@ class MuPiBoxV1Client(MuPiBoxApiClient):
         }
 
     async def async_get_provider_status(self) -> dict[str, Any]:
-        return {}
+        try:
+            return normalize_provider_status(await self._v1("GET", "providers/status"))
+        except ValueError as error:
+            raise MuPiBoxApiError("Invalid provider status") from error
+
+    async def async_browse_media_page(self, parent: str = "root", offset: int = 0) -> dict[str, Any]:
+        validate_media_id(parent, root=True)
+        validate_offset(offset)
+        try:
+            return normalize_media_page(await self._v1("GET", f"media/browse?parent={parent}&offset={offset}"), offset)
+        except ValueError as error:
+            raise MuPiBoxApiError("Invalid media page") from error
+
+    async def async_play_library_media(self, parent: str, media_id: str) -> None:
+        validate_media_id(parent, root=True)
+        validate_media_id(media_id)
+        try:
+            response = await self._v1("POST", "media/play", {"id": media_id, "parent": parent}, timeout=70)
+            if response.get("success") is not True:
+                raise MuPiBoxApiError("Media playback not confirmed")
+        finally:
+            async with self._state_lock:
+                self._state_cache = None
 
     async def async_get_output_targets(self) -> dict[str, Any]:
         return await self._v1("GET", "outputs")
