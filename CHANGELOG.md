@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.7
+
+- Secure capability-gated paginated media browser (50 items per page), alongside existing favorites.
+- NG firmware support for configured local/NAS folders and tracks, plus directly playable saved Spotify, Music Assistant, TIDAL (existing opt-in experimental build only), Jellyfin and other supported entries.
+- Classic firmware support for local albums and directly playable saved active-profile Spotify/TIDAL/Jellyfin/Audible items.
+- Optional provider status sensors with sanitized metadata; no raw credentials, addresses, errors or login codes. No provider polling for older firmware.
+- Media selection uses opaque IDs resolved by the box against current policy, never direct playback URLs. Full upstream catalogs, Classic NAS/single-track browsing, and device testing remain pending.
+- Requires corresponding firmware (NG #227, Classic #216); older firmware retains its existing capabilities.
+
 ## 0.5.6
 
 - Active Classic user profile sensor and optional profile selector for firmware advertising `users_select` (NG has no user profiles API yet).

@@ -22,6 +22,9 @@ from .sleep_timer_contract import end_datetime
 
 PROVIDER_NAMES = {
     "spotify": "Spotify",
+    "tidal": "TIDAL",
+    "audiobookshelf": "Audiobookshelf",
+    "youtube-music": "YouTube Music",
     "music-assistant": "Music Assistant",
     "jellyfin": "Jellyfin",
     "audible": "Audible",
@@ -56,6 +59,11 @@ async def async_setup_entry(
             entities.extend(MuPiBoxAppTimeSensor(entry, key) for key in ("used_seconds_today", "remaining_seconds_today", "extension_minutes", "limit_minutes"))
         if "users" in entry.runtime_data.coordinator.data.info.get("capabilities", []):
             entities.append(MuPiBoxActiveUserProfileSensor(entry))
+        info = entry.runtime_data.coordinator.data.info
+        if "provider_status" in info.get("capabilities", []):
+            names = info.get("provider_status_providers", [])
+            if isinstance(names, list):
+                entities.extend(MuPiBoxProviderStatusSensor(entry, provider) for provider in dict.fromkeys(p for p in names if isinstance(p, str) and p in PROVIDER_NAMES))
         async_add_entities(entities)
         return
     entities: list[SensorEntity] = [
@@ -74,7 +82,7 @@ async def async_setup_entry(
         MuPiBoxVersionSensor(entry),
         MuPiBoxPlaybackEngineSensor(entry),
     ]
-    entities.extend(MuPiBoxProviderStatusSensor(entry, provider) for provider in PROVIDER_NAMES)
+    entities.extend(MuPiBoxProviderStatusSensor(entry, provider) for provider in ("spotify", "music-assistant", "jellyfin", "audible", "sendspin"))
     async_add_entities(entities)
 
 
