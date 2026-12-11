@@ -21,7 +21,9 @@
           "fingerprint": "Fingerprint aus MuPiBox Admin → Smart Home",
           "allow_power": "Neustart und Ausschalten erlauben",
           "allow_notify": "TTS und Displaynachrichten erlauben",
-          "allow_parental_control": "Änderungen der App-Spielzeit erlauben (nur unterstützte Firmware)"
+          "allow_parental_control": "Spielzeit verlängern und zurücksetzen (kompatible Firmware)",
+          "allow_parental_settings": "Dauerhafte App-Wochentagslimits ändern (kompatible Firmware)",
+          "allow_user_profile_control": "Benutzerprofile ohne lokale PIN wechseln (kompatible Firmware)"
         }
       },
       "v1_start": {
@@ -118,11 +120,17 @@
       },
       "app_time_limit_minutes": {
         "name": "App-Tageslimit"
+      },
+      "active_user_profile": {
+        "name": "Aktives Benutzerprofil"
       }
     },
     "select": {
       "audio_output": {
         "name": "Audioausgabe"
+      },
+      "user_profile": {
+        "name": "Benutzerprofil auswählen"
       }
     },
     "notify": {
@@ -136,6 +144,27 @@
     "number": {
       "sleep_timer": {
         "name": "Ausschalt-Timer"
+      },
+      "app_time_limit_mon": {
+        "name": "App-Zeitlimit Montag"
+      },
+      "app_time_limit_tue": {
+        "name": "App-Zeitlimit Dienstag"
+      },
+      "app_time_limit_wed": {
+        "name": "App-Zeitlimit Mittwoch"
+      },
+      "app_time_limit_thu": {
+        "name": "App-Zeitlimit Donnerstag"
+      },
+      "app_time_limit_fri": {
+        "name": "App-Zeitlimit Freitag"
+      },
+      "app_time_limit_sat": {
+        "name": "App-Zeitlimit Samstag"
+      },
+      "app_time_limit_sun": {
+        "name": "App-Zeitlimit Sonntag"
       }
     }
   },
@@ -147,7 +176,9 @@
         "data": {
           "allow_notify": "TTS und Displaynachrichten erlauben",
           "allow_power": "Neustart und Ausschalten erlauben",
-          "allow_parental_control": "Änderungen der App-Spielzeit erlauben (nur unterstützte Firmware)"
+          "allow_parental_control": "Spielzeit verlängern und zurücksetzen (kompatible Firmware)",
+          "allow_parental_settings": "Dauerhafte App-Wochentagslimits ändern (kompatible Firmware)",
+          "allow_user_profile_control": "Benutzerprofile ohne lokale PIN wechseln (kompatible Firmware)"
         }
       },
       "approve": {

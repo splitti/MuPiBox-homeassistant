@@ -54,6 +54,8 @@ async def async_setup_entry(
             entities.append(MuPiBoxSleepTimerEndSensor(entry))
         if "parental_app_time" in entry.runtime_data.coordinator.data.info.get("capabilities", []):
             entities.extend(MuPiBoxAppTimeSensor(entry, key) for key in ("used_seconds_today", "remaining_seconds_today", "extension_minutes", "limit_minutes"))
+        if "users" in entry.runtime_data.coordinator.data.info.get("capabilities", []):
+            entities.append(MuPiBoxActiveUserProfileSensor(entry))
         async_add_entities(entities)
         return
     entities: list[SensorEntity] = [
@@ -431,3 +433,20 @@ class MuPiBoxAppTimeSensor(MuPiBoxEntity, SensorEntity):
     @property
     def native_value(self) -> int | None:
         return self.coordinator.data.parental_app_time.get(self._key)
+
+
+class MuPiBoxActiveUserProfileSensor(MuPiBoxEntity, SensorEntity):
+    _attr_translation_key = "active_user_profile"
+    _attr_icon = "mdi:account"
+
+    def __init__(self, entry: MuPiBoxConfigEntry) -> None:
+        super().__init__(entry, "active_user_profile")
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.coordinator.data.user_profiles.get("enabled") is True
+
+    @property
+    def native_value(self) -> str | None:
+        data = self.coordinator.data
+        return next((u["name"] for u in data.user_profiles.get("users", []) if u["id"] == data.active_profile_id), None)

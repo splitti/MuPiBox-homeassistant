@@ -43,6 +43,9 @@ class MuPiBoxData:
     update: dict[str, Any] = field(default_factory=dict)
     sleep_timer: dict[str, Any] = field(default_factory=dict)
     parental_app_time: dict[str, Any] = field(default_factory=dict)
+    app_time_settings: dict[str, int] = field(default_factory=dict)
+    user_profiles: dict[str, Any] = field(default_factory=dict)
+    active_profile_id: str | None = None
 
 
 class MuPiBoxCoordinator(DataUpdateCoordinator[MuPiBoxData]):
@@ -70,6 +73,7 @@ class MuPiBoxCoordinator(DataUpdateCoordinator[MuPiBoxData]):
         self._last_providers = 0.0
         self._last_metrics = 0.0
         self._last_update_check = 0.0
+        self._last_profiles = 0.0
 
     async def _async_update_data(self) -> MuPiBoxData:
         now = time.monotonic()
@@ -123,6 +127,26 @@ class MuPiBoxCoordinator(DataUpdateCoordinator[MuPiBoxData]):
                 except MuPiBoxApiError:
                     _LOGGER.debug("Could not read parental app time")
 
+            app_time_settings: dict[str, int] = {}
+            user_profiles: dict[str, Any] = {}
+            active_profile_id = None
+            capabilities = info.get("capabilities", [])
+            if self._is_v1 and "parental_app_time_settings" in capabilities:
+                try:
+                    app_time_settings = await self.api.async_get_app_time_settings()
+                except MuPiBoxApiError:
+                    _LOGGER.debug("Could not read app time settings")
+            if self._is_v1 and "users" in capabilities:
+                user_profiles = self._cached.user_profiles
+                try:
+                    if not user_profiles or now - self._last_profiles >= 30:
+                        user_profiles = await self.api.async_get_user_profiles()
+                        self._last_profiles = now
+                    active_profile_id = await self.api.async_get_active_profile(user_profiles)
+                except MuPiBoxApiError:
+                    user_profiles = {}
+                    _LOGGER.debug("Could not read user profiles")
+
             auth = self._cached.auth
             if not auth or now - self._last_auth >= AUTH_UPDATE_INTERVAL_SECONDS:
                 auth = await self.api.async_get_admin_auth()
@@ -160,10 +184,17 @@ class MuPiBoxCoordinator(DataUpdateCoordinator[MuPiBoxData]):
             update=update,
             sleep_timer=sleep_timer,
             parental_app_time=parental_app_time,
+            app_time_settings=app_time_settings,
+            user_profiles=user_profiles,
+            active_profile_id=active_profile_id,
         )
         return self._cached
 
     async def async_refresh_library(self) -> None:
         """Force the library to be fetched on the next update."""
         self._last_library = 0.0
+        await self.async_request_refresh()
+
+    async def async_refresh_profiles(self) -> None:
+        self._last_profiles = 0.0
         await self.async_request_refresh()

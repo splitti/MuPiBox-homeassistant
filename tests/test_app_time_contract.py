@@ -29,3 +29,14 @@ class AppTimeContractTest(unittest.TestCase):
         contract.validate_action("reset_games_today", 0)
         with self.assertRaises(ValueError):
             contract.validate_action("reset_games_today", 15)
+
+    def test_weekday_limits(self):
+        limits = {day: 30 for day in contract.WEEKDAYS}
+        self.assertEqual(contract.normalize_app_time_settings({'limits_minutes': limits}), limits)
+        for bad in (True, -1, 1441, 0.5, '30', None):
+            with self.assertRaises(ValueError):
+                contract.validate_weekday_limit('mon', bad)
+        with self.assertRaises(ValueError):
+            contract.normalize_app_time_settings({'limits_minutes': {'mon': 30}})
+        with self.assertRaises(ValueError):
+            contract.validate_weekday_limit('today', 30)

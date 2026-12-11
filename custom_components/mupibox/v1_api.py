@@ -70,12 +70,12 @@ class MuPiBoxV1Client(MuPiBoxApiClient):
         return self._ssl_context
 
     async def _v1(
-        self, method: str, path: str, data: dict[str, Any] | None = None
+        self, method: str, path: str, data: dict[str, Any] | None = None, *, timeout: float = 12
     ) -> dict[str, Any]:
         url = f"{self.base_url}/api/ha/v1/{path.lstrip('/')}"
         headers = {"Authorization": f"Bearer {self._token}"}
         try:
-            async with asyncio.timeout(12):
+            async with asyncio.timeout(timeout):
                 async with self._session.request(
                     method,
                     url,
@@ -261,6 +261,54 @@ class MuPiBoxV1Client(MuPiBoxApiClient):
 
     async def async_get_update(self) -> dict[str, Any]:
         return await self._v1("GET", "update")
+
+    async def async_get_user_profiles(self) -> dict[str, Any]:
+        from .user_profiles_contract import normalize_profiles
+
+        try:
+            return normalize_profiles(await self._v1("GET", "users"))
+        except ValueError as error:
+            raise MuPiBoxApiError("Invalid user profiles") from error
+
+    async def async_get_active_profile(self, profiles: dict[str, Any]) -> str | None:
+        from .user_profiles_contract import active_profile
+
+        try:
+            return active_profile(profiles, (await self._state()).get("user"))
+        except ValueError as error:
+            raise MuPiBoxApiError("Invalid active profile") from error
+
+    async def async_select_user_profile(self, user_id: str) -> None:
+        from .user_profiles_contract import validate_user_id
+
+        validate_user_id(user_id)
+        try:
+            response = await self._v1("POST", "users/select", {"user_id": user_id}, timeout=70)
+            if response.get("success") is not True:
+                raise MuPiBoxApiError("User profile switch not confirmed")
+        finally:
+            async with self._state_lock:
+                self._state_cache = None
+
+    async def async_get_app_time_settings(self) -> dict[str, int]:
+        from .app_time_contract import normalize_app_time_settings
+
+        try:
+            return normalize_app_time_settings((await self._state()).get("parental_app_time_settings"))
+        except ValueError as error:
+            raise MuPiBoxApiError("Invalid app time settings") from error
+
+    async def async_set_app_time_limit(self, weekday: str, minutes: int) -> None:
+        from .app_time_contract import validate_weekday_limit
+
+        validate_weekday_limit(weekday, minutes)
+        try:
+            response = await self._v1("POST", "parental/app-time/settings", {"weekday": weekday, "minutes": minutes})
+            if response.get("success") is not True:
+                raise MuPiBoxApiError("App time setting not confirmed")
+        finally:
+            async with self._state_lock:
+                self._state_cache = None
 
     async def async_get_parental_app_time(self) -> dict[str, Any]:
         from .app_time_contract import normalize_app_time

@@ -5,11 +5,13 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.select import SelectEntity
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import MuPiBoxConfigEntry
 from .entity import MuPiBoxEntity, box_call
+from .user_profiles_contract import profile_options
 
 
 async def async_setup_entry(
@@ -18,7 +20,12 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up selectable MuPiBox output routing."""
-    async_add_entities([MuPiBoxAudioOutputSelect(entry)])
+    entities = [MuPiBoxAudioOutputSelect(entry)]
+    capabilities = entry.runtime_data.coordinator.data.info.get("capabilities", [])
+    if (entry.data.get("protocol") == "ha_v1" and "users" in capabilities
+            and "users_select" in capabilities and "user_profile_control" in entry.data.get("scopes", [])):
+        entities.append(MuPiBoxUserProfileSelect(entry))
+    async_add_entities(entities)
 
 
 class MuPiBoxAudioOutputSelect(MuPiBoxEntity, SelectEntity):
@@ -90,3 +97,40 @@ class MuPiBoxAudioOutputSelect(MuPiBoxEntity, SelectEntity):
             raise ValueError(f"Unknown MuPiBox audio output: {option}")
         await box_call(self.api.async_select_output_target(target_id))
         await self.coordinator.async_request_refresh()
+
+
+class MuPiBoxUserProfileSelect(MuPiBoxEntity, SelectEntity):
+    """Explicit parent-authorized profile selection, never an old control-only API."""
+
+    _attr_translation_key = "user_profile"
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_entity_registry_visible_default = False
+
+    def __init__(self, entry: MuPiBoxConfigEntry) -> None:
+        super().__init__(entry, "user_profile")
+
+    @property
+    def available(self) -> bool:
+        data = self.coordinator.data
+        return (super().available and data.user_profiles.get("enabled") is True
+                and len(data.user_profiles.get("users", [])) > 1
+                and "users_select" in data.info.get("capabilities", [])
+                and "user_profile_control" in self.entry.data.get("scopes", []))
+
+    @property
+    def options(self) -> list[str]:
+        return list(profile_options(self.coordinator.data.user_profiles))
+
+    @property
+    def current_option(self) -> str | None:
+        active = self.coordinator.data.active_profile_id
+        return next((label for label, uid in profile_options(self.coordinator.data.user_profiles).items() if uid == active), None)
+
+    async def async_select_option(self, option: str) -> None:
+        uid = profile_options(self.coordinator.data.user_profiles).get(option)
+        if not self.available or uid is None:
+            raise ValueError("Profile selection unavailable or unknown")
+        if uid == self.coordinator.data.active_profile_id:
+            return
+        await box_call(self.api.async_select_user_profile(uid))
+        await self.coordinator.async_refresh_profiles()

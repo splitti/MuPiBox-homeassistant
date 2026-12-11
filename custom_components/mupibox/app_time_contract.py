@@ -31,3 +31,23 @@ def validate_action(action: str, minutes: int) -> None:
     if action == "reset_games_today" and minutes == 0:
         return
     raise ValueError("Unsupported app time action")
+
+
+WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+MAX_APP_TIME_MINUTES = 1440
+
+
+def validate_weekday_limit(day: str, minutes: int) -> None:
+    if day not in WEEKDAYS or type(minutes) is not int or not 0 <= minutes <= MAX_APP_TIME_MINUTES:
+        raise ValueError("Invalid weekday app time limit")
+
+
+def normalize_app_time_settings(raw: Any) -> dict[str, int]:
+    if not isinstance(raw, dict) or not isinstance(raw.get("limits_minutes"), dict):
+        raise ValueError("Invalid app time settings")
+    limits = raw["limits_minutes"]
+    if set(limits) != set(WEEKDAYS):
+        raise ValueError("Incomplete app time weekday limits")
+    for day, minutes in limits.items():
+        validate_weekday_limit(day, minutes)
+    return dict(limits)

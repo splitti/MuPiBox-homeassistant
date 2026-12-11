@@ -1,6 +1,6 @@
 # MuPiBox Home Assistant API reference
 
-> **Current integration: 0.5.5.** MuPiBox is in the [official HACS catalog](https://github.com/hacs/default/pull/11101). The normal HACS setup and all **new** Home Assistant connections use the secure **HTTPS API v1**. The legacy HTTP material further below is retained **only** for existing NG installations and firmware developers; it is not a current onboarding guide.
+> **Current integration: 0.5.6.** MuPiBox is in the [official HACS catalog](https://github.com/hacs/default/pull/11101). The normal HACS setup and all **new** Home Assistant connections use the secure **HTTPS API v1**. The legacy HTTP material further below is retained **only** for existing NG installations and firmware developers; it is not a current onboarding guide.
 
 ## Install and pair (Classic / NG API v1)
 
@@ -27,6 +27,9 @@
 | `number` sleep timer | `POST /sleep_timer`; `power` | Only if `sleep_timer` supported; 0–720 minutes, 0 cancels |
 | App-time sensors and binary sensors | `GET /state`; `read` | Only if `parental_app_time` is advertised; unlimited remaining time is unknown, not zero |
 | App-time buttons | `POST /parental/app-time/action`; `parental_control` | Explicitly approved; extend by 15/30 minutes or reset today |
+| Active user profile | `GET /users`, `GET /state`; `read` | `users` capability |
+| Profile selector | `POST /users/select`; `user_profile_control` | `users_select` capability and separate explicit grant |
+| Seven weekday app-time numbers | `POST /parental/app-time/settings`; `parental_settings` | `parental_app_time_settings` capability and separate explicit grant |
 
 All paths in this table are relative to `https://BOX:8443/api/ha/v1/`. API v1 uses a **pinned and validated HTTPS identity**, bearer token and scope checks, not the older Admin session. The sleep timer causes a **real system shutdown**; it is not a parental-control playback timer.
 
