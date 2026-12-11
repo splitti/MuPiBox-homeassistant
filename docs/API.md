@@ -1,13 +1,13 @@
 # MuPiBox Home Assistant API reference
 
-> **Current integration: 0.5.3 (19 October 2026).** MuPiBox is in the [official HACS catalog](https://github.com/hacs/default/pull/11101). The normal HACS setup and all **new** Home Assistant connections use the secure **HTTPS API v1**. The legacy HTTP material further below is retained **only** for existing NG installations and firmware developers; it is not a current onboarding guide.
+> **Current integration: 0.5.5.** MuPiBox is in the [official HACS catalog](https://github.com/hacs/default/pull/11101). The normal HACS setup and all **new** Home Assistant connections use the secure **HTTPS API v1**. The legacy HTTP material further below is retained **only** for existing NG installations and firmware developers; it is not a current onboarding guide.
 
 ## Install and pair (Classic / NG API v1)
 
 1. In **HACS**, search for **MuPiBox**, download it, and restart Home Assistant. No custom repository is required after the catalog refresh.
 2. Enable automatic discovery on the box; Home Assistant discovers `_mupibox._tcp.local.` with a distinct **Classic** or **NG** device label and the box's friendly name. Or choose **Add integration → MuPiBox** and provide the HTTPS hostname/IP and port **8443**.
 3. On the box's local **Admin → Smart Home** page, begin secure Home Assistant pairing. Compare the **SHA-256 SPKI** fingerprint (64 hex characters) with the value Home Assistant asks you to confirm. mDNS labels alone do not prove identity.
-4. Approve pairing locally and enter the box's **six-digit pairing code** (valid up to 300 seconds). Default permissions are `read` and `control`. Optional `notify` enables TTS/on-screen messages; optional `power` enables reboot, shutdown and the optional timer control.
+4. Approve pairing locally and enter the box's **six-digit pairing code** (valid up to 300 seconds). Default permissions are `read` and `control`. Optional `notify` enables TTS/on-screen messages; optional `power` enables reboot, shutdown and the optional timer control; optional `parental_control` enables app-time changes on supported firmware.
 5. To change permissions later without losing entity IDs, open the installed device's **Configure** options and approve a fresh code locally. New scopes are never silently assigned.
 
 **No Admin password, insecure HTTP fallback or port 8090 is used for new API v1 pairing.** Classic requires a firmware implementation advertising and serving the shared HTTPS API v1 contract; Classic branding or Smart Discovery alone does not prove that its build has every endpoint.
@@ -25,6 +25,8 @@
 | `button` reboot/poweroff | `POST /power`; `power` | Optional, explicitly approved |
 | `sensor` shutdown timestamp | `GET /state`; `read` | Only if `capabilities` includes `sleep_timer` |
 | `number` sleep timer | `POST /sleep_timer`; `power` | Only if `sleep_timer` supported; 0–720 minutes, 0 cancels |
+| App-time sensors and binary sensors | `GET /state`; `read` | Only if `parental_app_time` is advertised; unlimited remaining time is unknown, not zero |
+| App-time buttons | `POST /parental/app-time/action`; `parental_control` | Explicitly approved; extend by 15/30 minutes or reset today |
 
 All paths in this table are relative to `https://BOX:8443/api/ha/v1/`. API v1 uses a **pinned and validated HTTPS identity**, bearer token and scope checks, not the older Admin session. The sleep timer causes a **real system shutdown**; it is not a parental-control playback timer.
 
