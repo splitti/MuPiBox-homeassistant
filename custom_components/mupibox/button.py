@@ -9,6 +9,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import MuPiBoxConfigEntry
 from .entity import MuPiBoxEntity, box_call
+from .maintenance_contract import ACTIONS
 
 
 async def async_setup_entry(
@@ -23,6 +24,8 @@ async def async_setup_entry(
         if ("parental_control" in entry.data.get("scopes", [])
                 and "parental_app_time" in entry.runtime_data.coordinator.data.info.get("capabilities", [])):
             async_add_entities([MuPiBoxAppTimeButton(entry, minutes) for minutes in (15, 30, 0)])
+        caps = entry.runtime_data.coordinator.data.info.get("capabilities", [])
+        async_add_entities([MuPiBoxMaintenanceButton(entry, action) for action, scope in ACTIONS.items() if scope in caps and scope in entry.data.get("scopes", [])])
         return
     async_add_entities(
         [
@@ -129,4 +132,29 @@ class MuPiBoxAppTimeButton(MuPiBoxEntity, ButtonEntity):
     async def async_press(self) -> None:
         action = "extend_games_today" if self._minutes else "reset_games_today"
         await box_call(self.api.async_parental_app_time_action(action, self._minutes))
+        await self.coordinator.async_request_refresh()
+
+
+class MuPiBoxMaintenanceButton(MuPiBoxEntity, ButtonEntity):
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_entity_registry_visible_default = False
+    _attr_has_entity_name = True
+
+    def __init__(self, entry: MuPiBoxConfigEntry, action: str) -> None:
+        key = "rescan_library" if action == "refresh_library" else "restart_ui"
+        super().__init__(entry, key)
+        self._action = action
+        self._attr_translation_key = key
+        if action == "restart_ui":
+            self._attr_device_class = ButtonDeviceClass.RESTART
+
+    @property
+    def available(self) -> bool:
+        return (super().available and self._action in self.coordinator.data.maintenance
+                and ACTIONS[self._action] in self.entry.data.get("scopes", [])
+                and ACTIONS[self._action] in self.coordinator.data.info.get("capabilities", [])
+                and not any(job.get("state") == "running" for job in self.coordinator.data.maintenance.values()))
+
+    async def async_press(self) -> None:
+        await box_call(self.api.async_maintenance(self._action))
         await self.coordinator.async_request_refresh()

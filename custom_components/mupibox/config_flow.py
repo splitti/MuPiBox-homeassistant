@@ -82,6 +82,8 @@ class MuPiBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._v1_allow_parental_control = False
         self._v1_allow_parental_settings = False
         self._v1_allow_user_profile_control = False
+        self._v1_allow_library_refresh = False
+        self._v1_allow_ui_restart = False
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -185,6 +187,8 @@ class MuPiBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self._v1_allow_parental_control = bool(user_input.get("allow_parental_control", False))
             self._v1_allow_parental_settings = bool(user_input.get("allow_parental_settings", False))
             self._v1_allow_user_profile_control = bool(user_input.get("allow_user_profile_control", False))
+            self._v1_allow_library_refresh = bool(user_input.get("allow_library_refresh", False))
+            self._v1_allow_ui_restart = bool(user_input.get("allow_ui_restart", False))
             if normalized_fingerprint(str(user_input["fingerprint"])) != self._v1_fingerprint:
                 errors["base"] = "invalid_fingerprint"
             else:
@@ -201,13 +205,13 @@ class MuPiBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     return await self.async_step_v1_start()
         return self.async_show_form(
             step_id="v1_trust",
-            data_schema=vol.Schema({vol.Required("fingerprint"): str, vol.Optional("allow_power", default=False): bool, vol.Optional("allow_notify", default=False): bool, vol.Optional("allow_parental_control", default=False): bool, vol.Optional("allow_parental_settings", default=False): bool, vol.Optional("allow_user_profile_control", default=False): bool}),
+            data_schema=vol.Schema({vol.Required("fingerprint"): str, vol.Optional("allow_power", default=False): bool, vol.Optional("allow_notify", default=False): bool, vol.Optional("allow_parental_control", default=False): bool, vol.Optional("allow_parental_settings", default=False): bool, vol.Optional("allow_user_profile_control", default=False): bool, vol.Optional("allow_library_refresh", default=False): bool, vol.Optional("allow_ui_restart", default=False): bool}),
             errors=errors,
             description_placeholders={"name": self._v1_name},
         )
 
     def _requested_v1_scopes(self) -> list[str]:
-        return ["read", "control"] + (["power"] if self._v1_allow_power else []) + (["notify"] if self._v1_allow_notify else []) + (["parental_control"] if self._v1_allow_parental_control else []) + (["parental_settings"] if self._v1_allow_parental_settings else []) + (["user_profile_control"] if self._v1_allow_user_profile_control else [])
+        return ["read", "control"] + (["power"] if self._v1_allow_power else []) + (["notify"] if self._v1_allow_notify else []) + (["parental_control"] if self._v1_allow_parental_control else []) + (["parental_settings"] if self._v1_allow_parental_settings else []) + (["user_profile_control"] if self._v1_allow_user_profile_control else []) + (["library_refresh"] if self._v1_allow_library_refresh else []) + (["ui_restart"] if self._v1_allow_ui_restart else [])
 
     async def async_step_v1_start(
         self, user_input: dict[str, Any] | None = None
@@ -349,6 +353,10 @@ class MuPiBoxOptionsFlow(config_entries.OptionsFlow):
                 self._requested_scopes.append("parental_settings")
             if user_input.get("allow_user_profile_control"):
                 self._requested_scopes.append("user_profile_control")
+            if user_input.get("allow_library_refresh"):
+                self._requested_scopes.append("library_refresh")
+            if user_input.get("allow_ui_restart"):
+                self._requested_scopes.append("ui_restart")
             return await self.async_step_approve()
         existing = self._entry.data.get("scopes", [])
         return self.async_show_form(
@@ -359,6 +367,8 @@ class MuPiBoxOptionsFlow(config_entries.OptionsFlow):
                 vol.Optional("allow_parental_control", default="parental_control" in existing): bool,
                 vol.Optional("allow_parental_settings", default="parental_settings" in existing): bool,
                 vol.Optional("allow_user_profile_control", default="user_profile_control" in existing): bool,
+                vol.Optional("allow_library_refresh", default="library_refresh" in existing): bool,
+                vol.Optional("allow_ui_restart", default="ui_restart" in existing): bool,
             }),
             errors=errors,
         )

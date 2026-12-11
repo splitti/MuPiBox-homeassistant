@@ -38,7 +38,7 @@ The [versioned Classic/NG API contract](docs/classic-api-contract.md) defines re
 
 If the integration does not appear immediately in HACS, refresh HACS's catalog and try again. Older instructions describing HACS **Custom repositories** are only a fallback, not the normal installation path.
 
-## Features in secure API v1 (0.5.7)
+## Features in secure API v1 (0.5.8)
 
 | Feature | Availability |
 | --- | --- |
@@ -63,7 +63,7 @@ The power-off timer shuts down the **whole device**, not just playback. It is di
 
 **Favorites:** Open the MuPiBox media player and choose Browse media. Only directly playable saved favorites are listed. For automations, select a favorite in the media picker or use its opaque `favorite:<id>` with `media_player.play_media`.
 
-**Not yet mapped over secure API v1:** complete upstream provider catalog browsing, library-rescan button and UI-restart button. Do not assume these controls exist in a newly paired Classic/NG device just because they appear in an older dashboard.
+**Not yet mapped over secure API v1:** complete upstream provider catalog browsing and arbitrary administrative functions. Do not assume these controls exist in a newly paired Classic/NG device just because they appear in an older dashboard.
 
 ### Extend permissions later (without losing entities)
 
@@ -105,3 +105,7 @@ Read-only Classic profile reporting works with firmware advertising `users`. The
 On firmware advertising `media_browser`, open **Browse media** on the MuPiBox player. Saved favorites remain available. NG exposes configured local/NAS albums and their tracks, plus directly playable saved provider items (including native TIDAL only in already-authorized experimental builds). Classic exposes local albums and directly playable saved items of the active profile; Classic NAS, individual tracks and artist/series expansion are not yet supported. The box decides which media is available; Home Assistant never sends filesystem paths or arbitrary streaming URLs. Pages contain at most 50 items, and nothing scans the library on a fixed HA polling interval. The existing box playback policy remains authoritative.
 
 Provider sensors require `provider_status` and an advertised provider list. NG reports Spotify, Music Assistant, Jellyfin, Audible, Sendspin and, where supported, TIDAL. Classic reports Spotify/TIDAL/Jellyfin/Audible. A configured state does not establish a live connection. No account data, URLs or upstream error text are exposed. Firmware changes are in NG #227 / Classic #216. Real-device tests are outstanding; older firmware retains the previous entities and favorites behavior.
+
+### Maintenance and diagnostics (0.5.8)
+
+Firmware advertising `library_refresh` or `ui_restart` supports the respective buttons after explicit separate pairing approval. Existing tokens are not expanded. Choose only the required permissions when re-pairing. The refresh is local media only, not a NAS/streaming-provider sync; the UI restart is not a reboot and can interrupt playback on Classic. One operation per box at a time, with 30-second per-action cooldown. Read-only job status sensors report idle/running/succeeded/failed and completion time, independent of write permission. Success for UI restart means dispatch/script completion, not verified rendering. Status resets on backend restart. Additional optional diagnostic sensors expose uptime, load, available RAM, storage and swap; enable the desired entities in HA. Older firmware has no new entities or calls. Firmware PRs Classic #217 and NG #228; real-device validation pending.

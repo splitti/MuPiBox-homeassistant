@@ -1,6 +1,6 @@
 # MuPiBox Home Assistant API reference
 
-> **Current integration: 0.5.7.** MuPiBox is in the [official HACS catalog](https://github.com/hacs/default/pull/11101). The normal HACS setup and all **new** Home Assistant connections use the secure **HTTPS API v1**. The legacy HTTP material further below is retained **only** for existing NG installations and firmware developers; it is not a current onboarding guide.
+> **Current integration: 0.5.8.** MuPiBox is in the [official HACS catalog](https://github.com/hacs/default/pull/11101). The normal HACS setup and all **new** Home Assistant connections use the secure **HTTPS API v1**. The legacy HTTP material further below is retained **only** for existing NG installations and firmware developers; it is not a current onboarding guide.
 
 ## Install and pair (Classic / NG API v1)
 
@@ -27,6 +27,8 @@
 | `number` sleep timer | `POST /sleep_timer`; `power` | Only if `sleep_timer` supported; 0–720 minutes, 0 cancels |
 | App-time sensors and binary sensors | `GET /state`; `read` | Only if `parental_app_time` is advertised; unlimited remaining time is unknown, not zero |
 | App-time buttons | `POST /parental/app-time/action`; `parental_control` | Explicitly approved; extend by 15/30 minutes or reset today |
+| Maintenance | `POST /maintenance`; `read` and `library_refresh` or `ui_restart` | Independent opt-in grants, async job status via `/state` |
+| Extended system diagnostics | `GET /state`; `read` | `system_diagnostics` |
 | Secure media browser | `GET /media/browse`, `POST /media/play`; `read`/`control` | `media_browser` capability, paginated configured media |
 | Provider status sensors | `GET /providers/status`; `read` | `provider_status` and advertised supported providers |
 | Active user profile | `GET /users`, `GET /state`; `read` | `users` capability |
@@ -35,7 +37,7 @@
 
 All paths in this table are relative to `https://BOX:8443/api/ha/v1/`. API v1 uses a **pinned and validated HTTPS identity**, bearer token and scope checks, not the older Admin session. The sleep timer causes a **real system shutdown**; it is not a parental-control playback timer.
 
-**Not currently offered by secure v1:** unrestricted upstream catalog browsing, direct `spotify:` URI navigation, rescan-library button and UI-restart button. See the [normative Classic/NG contract](classic-api-contract.md), [Classic sleep-timer guide](CLASSIC_SLEEP_TIMER.md), and [dashboard compatibility guide](DASHBOARD.md).
+**Not currently offered by secure v1:** unrestricted upstream catalog browsing, direct `spotify:` URI navigation, arbitrary admin actions. See the [normative Classic/NG contract](classic-api-contract.md), [Classic sleep-timer guide](CLASSIC_SLEEP_TIMER.md), and [dashboard compatibility guide](DASHBOARD.md).
 
 ---
 
