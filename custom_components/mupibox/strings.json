@@ -23,7 +23,9 @@
           "allow_notify": "Allow TTS and display notifications",
           "allow_parental_control": "Allow app time extensions and reset (supported firmware only)",
           "allow_parental_settings": "Allow editing persistent app time weekday limits (supported firmware only)",
-          "allow_user_profile_control": "Allow switching user profiles without local PIN (supported firmware only)"
+          "allow_user_profile_control": "Allow switching user profiles without local PIN (supported firmware only)",
+          "allow_library_refresh": "Allow local library refresh (supported firmware only)",
+          "allow_ui_restart": "Allow restarting the display interface (supported firmware only)"
         }
       },
       "v1_start": {
@@ -123,6 +125,42 @@
       },
       "active_user_profile": {
         "name": "Active user profile"
+      },
+      "uptime_seconds": {
+        "name": "Uptime"
+      },
+      "load_1": {
+        "name": "System load (1 minute)"
+      },
+      "ram_free_bytes": {
+        "name": "Available RAM"
+      },
+      "disk_free_bytes": {
+        "name": "Free storage"
+      },
+      "swap_used_bytes": {
+        "name": "Used swap"
+      },
+      "swap_total_bytes": {
+        "name": "Total swap"
+      },
+      "maintenance_refresh_library": {
+        "name": "Library refresh status",
+        "state": {
+          "idle": "Idle",
+          "running": "Running",
+          "succeeded": "Succeeded",
+          "failed": "Failed"
+        }
+      },
+      "maintenance_restart_ui": {
+        "name": "Interface restart status",
+        "state": {
+          "idle": "Idle",
+          "running": "Running",
+          "succeeded": "Succeeded",
+          "failed": "Failed"
+        }
       }
     },
     "select": {
@@ -178,7 +216,9 @@
           "allow_power": "Allow restart and shutdown",
           "allow_parental_control": "Allow app time extensions and reset (supported firmware only)",
           "allow_parental_settings": "Allow editing persistent app time weekday limits (supported firmware only)",
-          "allow_user_profile_control": "Allow switching user profiles without local PIN (supported firmware only)"
+          "allow_user_profile_control": "Allow switching user profiles without local PIN (supported firmware only)",
+          "allow_library_refresh": "Allow local library refresh (supported firmware only)",
+          "allow_ui_restart": "Allow restarting the display interface (supported firmware only)"
         }
       },
       "approve": {

@@ -23,7 +23,9 @@
           "allow_notify": "TTS und Displaynachrichten erlauben",
           "allow_parental_control": "Spielzeit verlängern und zurücksetzen (kompatible Firmware)",
           "allow_parental_settings": "Dauerhafte App-Wochentagslimits ändern (kompatible Firmware)",
-          "allow_user_profile_control": "Benutzerprofile ohne lokale PIN wechseln (kompatible Firmware)"
+          "allow_user_profile_control": "Benutzerprofile ohne lokale PIN wechseln (kompatible Firmware)",
+          "allow_library_refresh": "Lokale Medienbibliothek aktualisieren (kompatible Firmware)",
+          "allow_ui_restart": "Benutzeroberfläche neu starten (kompatible Firmware)"
         }
       },
       "v1_start": {
@@ -123,6 +125,42 @@
       },
       "active_user_profile": {
         "name": "Aktives Benutzerprofil"
+      },
+      "uptime_seconds": {
+        "name": "Laufzeit"
+      },
+      "load_1": {
+        "name": "Systemlast (1 Minute)"
+      },
+      "ram_free_bytes": {
+        "name": "Verfügbarer RAM"
+      },
+      "disk_free_bytes": {
+        "name": "Freier Speicherplatz"
+      },
+      "swap_used_bytes": {
+        "name": "Belegter Swap"
+      },
+      "swap_total_bytes": {
+        "name": "Swap gesamt"
+      },
+      "maintenance_refresh_library": {
+        "name": "Bibliotheksaktualisierung Status",
+        "state": {
+          "idle": "Bereit",
+          "running": "Läuft",
+          "succeeded": "Erfolgreich",
+          "failed": "Fehlgeschlagen"
+        }
+      },
+      "maintenance_restart_ui": {
+        "name": "Oberflächenneustart Status",
+        "state": {
+          "idle": "Bereit",
+          "running": "Läuft",
+          "succeeded": "Erfolgreich",
+          "failed": "Fehlgeschlagen"
+        }
       }
     },
     "select": {
@@ -178,7 +216,9 @@
           "allow_power": "Neustart und Ausschalten erlauben",
           "allow_parental_control": "Spielzeit verlängern und zurücksetzen (kompatible Firmware)",
           "allow_parental_settings": "Dauerhafte App-Wochentagslimits ändern (kompatible Firmware)",
-          "allow_user_profile_control": "Benutzerprofile ohne lokale PIN wechseln (kompatible Firmware)"
+          "allow_user_profile_control": "Benutzerprofile ohne lokale PIN wechseln (kompatible Firmware)",
+          "allow_library_refresh": "Lokale Medienbibliothek aktualisieren (kompatible Firmware)",
+          "allow_ui_restart": "Benutzeroberfläche neu starten (kompatible Firmware)"
         }
       },
       "approve": {

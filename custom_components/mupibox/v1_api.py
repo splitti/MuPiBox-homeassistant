@@ -20,6 +20,7 @@ from .api import (
 
 
 from .favorites_contract import normalize_favorites, validate_favorite_id
+from .maintenance_contract import ACTIONS, normalize_maintenance
 from .media_contract import normalize_media_page, normalize_provider_status, validate_media_id, validate_offset
 
 
@@ -277,6 +278,20 @@ class MuPiBoxV1Client(MuPiBoxApiClient):
                     return image
         except (TimeoutError, ClientError, OSError) as error:
             raise MuPiBoxCannotConnect(f"Screenshot failed: {error}") from error
+
+    async def async_get_maintenance(self) -> dict[str, Any]:
+        return normalize_maintenance((await self._state()).get("maintenance"))
+
+    async def async_maintenance(self, action: str) -> None:
+        if action not in ACTIONS:
+            raise ValueError("Invalid maintenance action")
+        try:
+            response = await self._v1("POST", "maintenance", {"action": action})
+            if response.get("success") is not True or response.get("accepted") is not True:
+                raise MuPiBoxApiError("Maintenance not accepted")
+        finally:
+            async with self._state_lock:
+                self._state_cache = None
 
     async def async_get_system_metrics(self) -> dict[str, Any]:
         raw = await self._state()

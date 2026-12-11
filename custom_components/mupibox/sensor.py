@@ -11,6 +11,8 @@ from homeassistant.const import (
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
     UnitOfTemperature,
+    UnitOfTime,
+    UnitOfInformation,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -18,6 +20,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import MuPiBoxConfigEntry
 from .entity import MuPiBoxEntity
 from .sleep_timer_contract import end_datetime
+from .maintenance_contract import ACTIONS, METRICS
 
 
 PROVIDER_NAMES = {
@@ -64,6 +67,9 @@ async def async_setup_entry(
             names = info.get("provider_status_providers", [])
             if isinstance(names, list):
                 entities.extend(MuPiBoxProviderStatusSensor(entry, provider) for provider in dict.fromkeys(p for p in names if isinstance(p, str) and p in PROVIDER_NAMES))
+        if "system_diagnostics" in info.get("capabilities", []):
+            entities.extend(MuPiBoxDiagnosticValueSensor(entry, key) for key in METRICS)
+            entities.extend(MuPiBoxMaintenanceStatusSensor(entry, action) for action, scope in ACTIONS.items() if scope in info.get("capabilities", []))
         async_add_entities(entities)
         return
     entities: list[SensorEntity] = [
@@ -458,3 +464,53 @@ class MuPiBoxActiveUserProfileSensor(MuPiBoxEntity, SensorEntity):
     def native_value(self) -> str | None:
         data = self.coordinator.data
         return next((u["name"] for u in data.user_profiles.get("users", []) if u["id"] == data.active_profile_id), None)
+
+
+class MuPiBoxDiagnosticValueSensor(MuPiBoxEntity, SensorEntity):
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_entity_registry_enabled_default = False
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, entry: MuPiBoxConfigEntry, key: str) -> None:
+        super().__init__(entry, key)
+        self._key = key
+        self._attr_translation_key = key
+        if key == "uptime_seconds":
+            self._attr_device_class = SensorDeviceClass.DURATION
+            self._attr_native_unit_of_measurement = UnitOfTime.SECONDS
+            self._attr_state_class = None
+        elif key.endswith("_bytes"):
+            self._attr_device_class = SensorDeviceClass.DATA_SIZE
+            self._attr_native_unit_of_measurement = UnitOfInformation.BYTES
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._key in self.coordinator.data.diagnostics
+
+    @property
+    def native_value(self) -> int | float | None:
+        return self.coordinator.data.diagnostics.get(self._key)
+
+
+class MuPiBoxMaintenanceStatusSensor(MuPiBoxEntity, SensorEntity):
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ["idle", "running", "succeeded", "failed"]
+
+    def __init__(self, entry: MuPiBoxConfigEntry, action: str) -> None:
+        super().__init__(entry, f"maintenance_{action}")
+        self._action = action
+        self._attr_translation_key = f"maintenance_{action}"
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._action in self.coordinator.data.maintenance
+
+    @property
+    def native_value(self) -> str | None:
+        return self.coordinator.data.maintenance.get(self._action, {}).get("state")
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        job = self.coordinator.data.maintenance.get(self._action, {})
+        return {"finished_at": job["finished_at"]} if "finished_at" in job else {}

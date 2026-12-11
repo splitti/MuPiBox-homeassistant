@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.8
+
+- Secure local library refresh and interface restart buttons, separately opt-in via `library_refresh` and `ui_restart`.
+- Read-only maintenance job status and completion time, with one job at a time and a 30-second per-action cooldown.
+- Diagnostic sensors for uptime, load, available RAM, disk space and swap. No extra recurring endpoint. Missing data stays unavailable.
+- No automatic new grants, shell commands, software installation or arbitrary admin access. Firmware support required (Classic #217, NG #228); physical testing remains pending.
+
 ## 0.5.7
 
 - Secure capability-gated paginated media browser (50 items per page), alongside existing favorites.
