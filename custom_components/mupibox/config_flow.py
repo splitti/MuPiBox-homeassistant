@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
+import logging
 import uuid
 
 import voluptuous as vol
@@ -14,6 +15,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .classic_contract import CLASSIC_GENERATION, discovery_generation
+from .pairing_contract import granted_scopes
 from .discovery_label import discovery_title
 from .v1_api import MuPiBoxV1Client
 from .v1_trust import probe_device_key, fetch_verified_ca, normalized_fingerprint
@@ -28,6 +30,18 @@ from .const import (
     DEFAULT_USE_SSL,
     DOMAIN,
 )
+
+
+_LOGGER = logging.getLogger(__name__)
+
+
+async def _revoke_new_pairing(client: MuPiBoxV1Client, data: dict[str, Any], token: str, client_id: str) -> None:
+    """Best-effort cleanup of a rejected credential; never revoke the old grant."""
+    rejected = MuPiBoxV1Client(client._session, data[CONF_HOST], data[CONF_PORT], client._ca_pem, token)
+    try:
+        await rejected._v1("POST", "pair/revoke", {"client_id": client_id})
+    except MuPiBoxApiError:
+        _LOGGER.warning("Could not revoke rejected MuPiBox pairing; remove it from the box Admin interface")
 
 
 def _txt_value(properties: dict[str, Any], key: str) -> str:
@@ -188,6 +202,9 @@ class MuPiBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             description_placeholders={"name": self._v1_name},
         )
 
+    def _requested_v1_scopes(self) -> list[str]:
+        return ["read", "control"] + (["power"] if self._v1_allow_power else []) + (["notify"] if self._v1_allow_notify else []) + (["parental_control"] if self._v1_allow_parental_control else [])
+
     async def async_step_v1_start(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -212,7 +229,7 @@ class MuPiBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 {
                     "client_name": "Home Assistant",
                     "client_id": self._v1_client_id,
-                    "requested_scopes": ["read", "control"] + (["power"] if self._v1_allow_power else []) + (["notify"] if self._v1_allow_notify else []) + (["parental_control"] if self._v1_allow_parental_control else []),
+                    "requested_scopes": self._requested_v1_scopes(),
                 },
             )
         except (MuPiBoxApiError, MuPiBoxAuthenticationError, MuPiBoxCannotConnect):
@@ -258,8 +275,11 @@ class MuPiBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             else:
                 token = response.get("access_token")
                 actual_id = str(response.get("device_id", ""))
+                scopes = granted_scopes(response.get("scopes"), self._requested_v1_scopes(), exact=False)
                 if ((self._v1_expected_id and actual_id != self._v1_expected_id)
-                        or not actual_id or not isinstance(token, str) or not token):
+                        or not actual_id or not isinstance(token, str) or not token or scopes is None):
+                    if isinstance(token, str) and token:
+                        await _revoke_new_pairing(client, self._v1_data, token, self._v1_client_id)
                     return self.async_abort(reason="invalid_discovery")
                 if any(
                     other.unique_id == actual_id
@@ -289,7 +309,7 @@ class MuPiBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     "ca_pem": self._v1_ca,
                     "generation": self._v1_generation,
                     "client_id": self._v1_client_id,
-                    "scopes": response.get("scopes", []),
+                    "scopes": scopes,
                 })
                 return self.async_create_entry(title=self._v1_name, data=data)
         return self.async_show_form(
@@ -382,11 +402,11 @@ class MuPiBoxOptionsFlow(config_entries.OptionsFlow):
             else:
                 token = response.get("access_token")
                 device_id = str(response.get("device_id", ""))
-                scopes = response.get("scopes", [])
+                scopes = granted_scopes(response.get("scopes"), self._requested_scopes, exact=True)
                 if (not isinstance(token, str) or not token
-                        or device_id != self._entry.unique_id
-                        or not isinstance(scopes, list)
-                        or not set(self._requested_scopes).issubset(set(scopes))):
+                        or device_id != self._entry.unique_id or scopes is None):
+                    if isinstance(token, str) and token:
+                        await _revoke_new_pairing(client, data, token, self._client_id)
                     return self.async_abort(reason="invalid_discovery")
                 previous_token = data.get("access_token")
                 previous_client_id = data.get("client_id")
@@ -401,8 +421,8 @@ class MuPiBoxOptionsFlow(config_entries.OptionsFlow):
                             data[CONF_PORT], data["ca_pem"], previous_token,
                         )
                         await old._v1("POST", "pair/revoke", {"client_id": previous_client_id})
-                    except (MuPiBoxApiError, MuPiBoxAuthenticationError, MuPiBoxCannotConnect):
-                        pass
+                    except MuPiBoxApiError:
+                        _LOGGER.warning("New MuPiBox grant saved but old grant could not be revoked; remove the previous pairing on the box")
                 await self.hass.config_entries.async_reload(self._entry.entry_id)
                 return self.async_create_entry(title="", data={})
         return self.async_show_form(

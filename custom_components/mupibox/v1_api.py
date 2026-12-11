@@ -82,7 +82,10 @@ class MuPiBoxV1Client(MuPiBoxApiClient):
                     ssl=await self._context(),
                     json=data,
                     headers=headers,
+                    allow_redirects=False,
                 ) as response:
+                    if 300 <= response.status < 400:
+                        raise MuPiBoxApiError("Unexpected v1 redirect", status=response.status)
                     if response.content_type != "application/json":
                         raise MuPiBoxApiError("Invalid v1 response format")
                     payload = await response.json()
@@ -240,6 +243,7 @@ class MuPiBoxV1Client(MuPiBoxApiClient):
                     f"{self.base_url}/api/ha/v1/screenshot",
                     ssl=await self._context(),
                     headers={"Authorization": f"Bearer {self._token}"},
+                    allow_redirects=False,
                 ) as response:
                     if response.status != 200 or response.content_type != "image/png":
                         raise MuPiBoxApiError("Screenshot unavailable", status=response.status)

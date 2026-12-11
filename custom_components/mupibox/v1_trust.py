@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import functools
 import ssl
 
-from aiohttp import ClientSession, Fingerprint
+from aiohttp import ClientError, ClientSession, Fingerprint
 from cryptography import x509
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from yarl import URL
@@ -51,13 +52,19 @@ async def fetch_verified_ca(
     url = str(URL.build(scheme="https", host=host, port=port)) + "/api/ha/v1/tls/ca"
     try:
         async with asyncio.timeout(10):
-            async with session.get(url, ssl=Fingerprint(leaf_digest)) as response:
-                response.raise_for_status()
-                data = await response.read()
+            async with session.get(url, ssl=Fingerprint(leaf_digest), allow_redirects=False) as response:
+                if response.status != 200:
+                    raise ValueError("Cannot download verified CA")
+                chunks = bytearray()
+                async for chunk in response.content.iter_chunked(4096):
+                    chunks.extend(chunk)
+                    if len(chunks) > 32768:
+                        raise ValueError("CA certificate too large")
+                data = bytes(chunks)
         if len(data) > 32768:
             raise ValueError("CA certificate too large")
         ca = data.decode("ascii")
-        context = ssl.create_default_context(cadata=ca)
+        context = await asyncio.get_running_loop().run_in_executor(None, functools.partial(ssl.create_default_context, cadata=ca))
         async with asyncio.timeout(8):
             reader, writer = await asyncio.open_connection(
                 host, port, ssl=context, server_hostname=host
@@ -66,5 +73,5 @@ async def fetch_verified_ca(
             writer.close()
             await writer.wait_closed()
         return ca
-    except (OSError, TimeoutError, ssl.SSLError, UnicodeError) as error:
+    except (ClientError, OSError, TimeoutError, ssl.SSLError, UnicodeError) as error:
         raise ValueError(f"Cannot verify MuPiBox CA: {error}") from error

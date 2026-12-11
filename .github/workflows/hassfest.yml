@@ -15,8 +15,13 @@ jobs:
     runs-on: "ubuntu-latest"
     steps:
       - uses: "actions/checkout@v4"
-      - name: Validate Python syntax and app-time contract
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install isolated Home Assistant test dependency
+        run: python -m pip install 'homeassistant==2026.1.0'
+      - name: Validate contracts, entities and local verified HTTPS
         run: |
-          python3 -m compileall -q custom_components/mupibox
-          python3 -m unittest discover -s tests -p test_app_time_contract.py
+          python -m compileall -q custom_components/mupibox
+          python -m unittest discover -s tests -v
       - uses: "home-assistant/actions/hassfest@master"
