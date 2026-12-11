@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.5b1 (test)
+
+- Shared Classic/NG app playtime sensors and scoped +15/+30 minute and reset buttons.
+- Only shown for compatible firmware; parent actions require separately approved parental_control permission.
+- Hardware end-to-end validation pending.
+
 
 ## 0.5.4
 
