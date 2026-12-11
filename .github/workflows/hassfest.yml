@@ -15,4 +15,8 @@ jobs:
     runs-on: "ubuntu-latest"
     steps:
       - uses: "actions/checkout@v4"
+      - name: Validate Python syntax and app-time contract
+        run: |
+          python3 -m compileall -q custom_components/mupibox
+          python3 -m unittest discover -s tests -p test_app_time_contract.py
       - uses: "home-assistant/actions/hassfest@master"
