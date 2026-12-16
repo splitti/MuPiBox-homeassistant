@@ -2,31 +2,29 @@
 
 Automatisch aus öffentlichen GitHub-Daten erzeugt. Ein Testrelease ist keine Stable-Freigabe. Fehlende oder veraltete Bewertungen werden ausdrücklich markiert.
 
-**Offene Issues: 1 · Offene PRs: 1**
+**Offene Issues: 1 · Offene PRs: 0**
 
 ## Offene Vorgänge
 
 | Issue | Thema | Typ | Status | Wartet auf | Nächster Schritt | PR | Bestätigte Testversion |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Wartet auf Anwender | Anwender / Maintainer | HACS- und Hassfest-Prüfungen grün. Versionen und Kopplung am Gerät klären. Sleep-Timer separat NG #58. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | – |
+| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Wartet auf Anwender | Anwender | Kopplung mit HACS 0.5.9 wiederholen und Ergebnis anonymisiert melden. Display-Timer separat in NG #58. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | HA 0.5.9 (HACS) |
 
 ## Bugs
 
 | Issue | Thema | Typ | Status | Wartet auf | Nächster Schritt | PR | Bestätigte Testversion |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Wartet auf Anwender | Anwender / Maintainer | HACS- und Hassfest-Prüfungen grün. Versionen und Kopplung am Gerät klären. Sleep-Timer separat NG #58. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | – |
+| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Wartet auf Anwender | Anwender | Kopplung mit HACS 0.5.9 wiederholen und Ergebnis anonymisiert melden. Display-Timer separat in NG #58. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | HA 0.5.9 (HACS) |
 
 ## Feature Requests
 
 | Issue | Thema | Typ | Status | Wartet auf | Nächster Schritt | PR | Bestätigte Testversion |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Wartet auf Anwender | Anwender / Maintainer | HACS- und Hassfest-Prüfungen grün. Versionen und Kopplung am Gerät klären. Sleep-Timer separat NG #58. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | – |
+| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Wartet auf Anwender | Anwender | Kopplung mit HACS 0.5.9 wiederholen und Ergebnis anonymisiert melden. Display-Timer separat in NG #58. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | HA 0.5.9 (HACS) |
 
 ## Offene Pull Requests
 
-| PR | Thema | Status | Wartet auf | Nächster Schritt | Zuordnung |
-| --- | --- | --- | --- | --- | --- |
-| [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | Distinguish pairing approval from connection failures (#5) | PR – Entwurf | Maintainer | PR und Tests prüfen; keine automatische Freigabe | Mit Issue verknüpft |
+Keine Einträge.
 
 ## Zuletzt geschlossene Issues (max. 20)
 
