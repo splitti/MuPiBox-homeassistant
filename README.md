@@ -8,19 +8,19 @@ Automatisch aus öffentlichen GitHub-Daten erzeugt. Ein Testrelease ist keine St
 
 | Issue | Thema | Typ | Status | Wartet auf | Nächster Schritt | PR | Bestätigte Testversion |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Wartet auf Anwender | Anwender / Maintainer | Versionen und Kopplungsergebnis fehlen; PR verbessert Fehlermeldung, Ursache offen. Sleep-Timer separat NG #58. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | – |
+| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Wartet auf Anwender | Anwender / Maintainer | HACS- und Hassfest-Prüfungen grün. Versionen und Kopplung am Gerät klären. Sleep-Timer separat NG #58. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | – |
 
 ## Bugs
 
 | Issue | Thema | Typ | Status | Wartet auf | Nächster Schritt | PR | Bestätigte Testversion |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Wartet auf Anwender | Anwender / Maintainer | Versionen und Kopplungsergebnis fehlen; PR verbessert Fehlermeldung, Ursache offen. Sleep-Timer separat NG #58. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | – |
+| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Wartet auf Anwender | Anwender / Maintainer | HACS- und Hassfest-Prüfungen grün. Versionen und Kopplung am Gerät klären. Sleep-Timer separat NG #58. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | – |
 
 ## Feature Requests
 
 | Issue | Thema | Typ | Status | Wartet auf | Nächster Schritt | PR | Bestätigte Testversion |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Wartet auf Anwender | Anwender / Maintainer | Versionen und Kopplungsergebnis fehlen; PR verbessert Fehlermeldung, Ursache offen. Sleep-Timer separat NG #58. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | – |
+| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Wartet auf Anwender | Anwender / Maintainer | HACS- und Hassfest-Prüfungen grün. Versionen und Kopplung am Gerät klären. Sleep-Timer separat NG #58. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | – |
 
 ## Offene Pull Requests
 
