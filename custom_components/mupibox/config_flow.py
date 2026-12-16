@@ -15,7 +15,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .classic_contract import CLASSIC_GENERATION, discovery_generation
-from .pairing_contract import granted_scopes
+from .pairing_contract import granted_scopes, pairing_start_error
 from .discovery_label import discovery_title
 from .v1_api import MuPiBoxV1Client
 from .v1_trust import probe_device_key, fetch_verified_ca, normalized_fingerprint
@@ -240,8 +240,10 @@ class MuPiBoxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     "requested_scopes": self._requested_v1_scopes(),
                 },
             )
-        except (MuPiBoxApiError, MuPiBoxAuthenticationError, MuPiBoxCannotConnect):
-            errors["base"] = "pairing_not_enabled"
+        except MuPiBoxCannotConnect:
+            errors["base"] = "cannot_connect"
+        except MuPiBoxApiError as err:
+            errors["base"] = pairing_start_error(err.status, str(err))
         else:
             self._v1_pairing_id = str(response.get("pairing_id", ""))
             if self._v1_pairing_id:
@@ -389,15 +391,18 @@ class MuPiBoxOptionsFlow(config_entries.OptionsFlow):
                 "client_id": self._client_id,
                 "requested_scopes": self._requested_scopes,
             })
-        except (MuPiBoxApiError, MuPiBoxAuthenticationError, MuPiBoxCannotConnect):
-            return self.async_show_form(
-                step_id="approve", data_schema=vol.Schema({}),
-                errors={"base": "pairing_not_enabled"},
-            )
-        self._pending_id = str(response.get("pairing_id", ""))
-        if not self._pending_id:
-            return self.async_abort(reason="invalid_discovery")
-        return await self.async_step_code()
+        except MuPiBoxCannotConnect:
+            error = "cannot_connect"
+        except MuPiBoxApiError as err:
+            error = pairing_start_error(err.status, str(err))
+        else:
+            self._pending_id = str(response.get("pairing_id", ""))
+            if not self._pending_id:
+                return self.async_abort(reason="invalid_discovery")
+            return await self.async_step_code()
+        return self.async_show_form(
+            step_id="approve", data_schema=vol.Schema({}), errors={"base": error},
+        )
 
     async def async_step_code(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if not self._pending_id:

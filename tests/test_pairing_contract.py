@@ -18,3 +18,15 @@ class PairingContractTests(unittest.TestCase):
         for bad in [['read', 'control', 'parental_control'], ['read'], ['read', 'control', 'read'], ['read', {}], None, 'read,control']:
             self.assertIsNone(contract.granted_scopes(bad, wanted, exact=True))
         self.assertEqual(contract.granted_scopes(wanted, wanted, exact=True), wanted)
+
+    def test_pairing_start_requires_explicit_approval_error(self):
+        self.assertEqual(contract.pairing_start_error(403, 'pairing_not_enabled'), 'pairing_not_enabled')
+        for status, error in [
+            (403, 'insufficient_scope'),
+            (400, 'Unsupported scope'),
+            (409, 'Pairing already in progress'),
+            (503, 'Pairing not configured'),
+            (None, 'Invalid response'),
+        ]:
+            with self.subTest(status=status):
+                self.assertEqual(contract.pairing_start_error(status, error), 'pairing_start_failed')
