@@ -1,5 +1,23 @@
 # MuPiBox for Home Assistant
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/splitti/MuPiBox-NG/767011be1fa93cc726ec422ec48395ee757c90a7/webui/static/admin/assets/mupi-loading-wordmark.png" alt="MuPiBox logo" width="620">
+</p>
+
+[![Integration release](https://img.shields.io/github/v/release/splitti/MuPiBox-homeassistant?style=flat-square&label=integration%20release&color=brightgreen)](https://github.com/splitti/MuPiBox-homeassistant/releases)
+[![GitHub Issues](https://img.shields.io/github/issues/splitti/MuPiBox-homeassistant?style=flat-square&label=Issues&color=d77982)](https://github.com/splitti/MuPiBox-homeassistant/issues)
+[![License](https://img.shields.io/github/license/splitti/MuPiBox-homeassistant?style=flat-square&color=blue)](LICENSE)
+
+[![Discord](https://img.shields.io/discord/879874342203306005?logo=discord&style=flat-square)](https://discord.gg/4EjCgpCbbe)
+[![Website](https://img.shields.io/badge/Website-mupibox.de-4285F4?logo=googlechrome&logoColor=white&style=flat-square)](https://mupibox.de)
+[![Documentation](https://img.shields.io/badge/Docs-Documentation-0A7EA4?logo=readthedocs&logoColor=white&style=flat-square)](https://docs.mupibox.de/ng/en/)
+[![YouTube](https://img.shields.io/badge/YouTube-MuPiBox-FF0000?logo=youtube&logoColor=white&style=flat-square)](https://www.youtube.com/channel/UCiqTXPBQLYgTB4uPBKzLENA)
+[![Facebook](https://img.shields.io/badge/Facebook-MuPiBox-0866FF?logo=facebook&logoColor=white&style=flat-square)](https://www.facebook.com/mupibox)
+[![Community Map](https://img.shields.io/badge/Community-Map-2E7D32?logo=openstreetmap&logoColor=white&style=flat-square)](https://mupibox.de/community-map/)
+[![Donate](https://img.shields.io/badge/PayPal-Donate-003087?logo=paypal&logoColor=white&style=flat-square)](https://paypal.me/DonateMuPiBox)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?logo=buymeacoffee&logoColor=black&style=flat-square)](https://buymeacoffee.com/mupibox)
+[![Bitcoin](https://img.shields.io/badge/Bitcoin-Donate-F7931A?logo=bitcoin&logoColor=white&style=flat-square)](https://mupibox.de/spenden/#bitcoin-spende)
+
 Official HACS custom integration for **MuPiBox Classic and MuPiBox NG**.
 
 **Maintainer:** Olaf Splitt ([@splitti](https://github.com/splitti))  
