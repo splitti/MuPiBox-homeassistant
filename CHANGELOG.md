@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.9
+
+- Distinguish an unreachable MuPiBox, missing local pairing approval, and other rejected requests during secure setup and permission changes.
+- Keep existing pairings, verified HTTPS, display-code verification and permission grants unchanged.
+
 ## 0.5.8
 
 - Secure local library refresh and interface restart buttons, separately opt-in via `library_refresh` and `ui_restart`.

@@ -5,7 +5,7 @@ Official HACS custom integration for **MuPiBox Classic and MuPiBox NG**.
 **Maintainer:** Olaf Splitt ([@splitti](https://github.com/splitti))  
 **Website:** https://mupibox.de  
 **Project documentation:** https://docs.mupibox.de  
-**Integration version in `manifest.json`:** **0.5.4** (2 December 2026)
+**Integration version in `manifest.json`:** **0.5.9**
 **Repository:** https://github.com/splitti/MuPiBox-homeassistant
 
 The integration has its **own version numbers**, independently of the MuPiBox Classic and NG firmware versions. The installed HACS version is determined by the latest published release; the version above is the version currently declared in the main branch.
@@ -38,7 +38,7 @@ The [versioned Classic/NG API contract](docs/classic-api-contract.md) defines re
 
 If the integration does not appear immediately in HACS, refresh HACS's catalog and try again. Older instructions describing HACS **Custom repositories** are only a fallback, not the normal installation path.
 
-## Features in secure API v1 (0.5.8)
+## Features in secure API v1
 
 | Feature | Availability |
 | --- | --- |
