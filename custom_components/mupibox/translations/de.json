@@ -46,7 +46,8 @@
       "invalid_auth": "Das MuPiBox-Admin-Passwort ist ungültig.",
       "unknown": "Beim Verbinden mit MuPiBox ist ein unerwarteter Fehler aufgetreten.",
       "invalid_fingerprint": "Der Fingerprint stimmt nicht mit der Box überein.",
-      "pairing_not_enabled": "Kopplung auf der Box nicht freigegeben oder fehlgeschlagen. Auf der Box erneut aktivieren."
+      "pairing_not_enabled": "Kopplung auf der Box freigeben und hier direkt fortfahren.",
+      "pairing_start_failed": "Die MuPiBox hat die Kopplungsanfrage nicht angenommen. Prüfe, ob Box und Integration aktuell sind, und versuche es erneut."
     },
     "abort": {
       "already_configured": "Diese MuPiBox ist bereits eingerichtet.",
@@ -235,7 +236,8 @@
       }
     },
     "error": {
-      "pairing_not_enabled": "Freigabe fehlt oder ist abgelaufen. Freigabe erneut aktivieren.",
+      "pairing_not_enabled": "Kopplung auf der Box freigeben und hier direkt fortfahren.",
+      "pairing_start_failed": "Die MuPiBox hat die Kopplungsanfrage nicht angenommen. Prüfe, ob Box und Integration aktuell sind, und versuche es erneut.",
       "invalid_auth": "Code ungültig oder abgelaufen.",
       "cannot_connect": "MuPiBox nicht erreichbar."
     },

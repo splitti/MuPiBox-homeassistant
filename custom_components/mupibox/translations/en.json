@@ -46,7 +46,8 @@
       "invalid_auth": "The MuPiBox admin password is invalid.",
       "unknown": "Unexpected error while connecting to MuPiBox.",
       "invalid_fingerprint": "The fingerprint does not match the box.",
-      "pairing_not_enabled": "Pairing was not enabled or failed. Enable it again on the box."
+      "pairing_not_enabled": "Enable pairing on the box, then continue here immediately.",
+      "pairing_start_failed": "MuPiBox did not accept the pairing request. Check that the box and integration are up to date, then try again."
     },
     "abort": {
       "already_configured": "This MuPiBox is already configured.",
@@ -235,7 +236,8 @@
       }
     },
     "error": {
-      "pairing_not_enabled": "Pairing approval is missing or expired. Enable it again.",
+      "pairing_not_enabled": "Enable pairing on the box, then continue here immediately.",
+      "pairing_start_failed": "MuPiBox did not accept the pairing request. Check that the box and integration are up to date, then try again.",
       "invalid_auth": "Invalid or expired code.",
       "cannot_connect": "Cannot connect to MuPiBox."
     },
