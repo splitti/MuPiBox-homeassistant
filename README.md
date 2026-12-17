@@ -8,19 +8,19 @@ Automatisch aus öffentlichen GitHub-Daten erzeugt. Ein Testrelease ist keine St
 
 | Issue | Thema | Typ | Status | Wartet auf | Nächster Schritt | PR | Bestätigte Testversion |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Wartet auf Anwender | Anwender | Anwender hat den erneuten Kopplungstest mit HACS 0.5.9 angekündigt. Ergebnis abwarten. Display-Timer stoppt Wiedergabe (NG #58). | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | HA 0.5.9 (HACS) |
+| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Anwender bestätigt | Maintainer | Kopplung von zwei NG-Boxen bestätigt. Getrennter Wunsch: Abschalten nach Ablauf des Display-Timers; gewünschte Auswahl pro Start oder pro Box klären. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | HA 0.5.9 (HACS) |
 
 ## Bugs
 
 | Issue | Thema | Typ | Status | Wartet auf | Nächster Schritt | PR | Bestätigte Testversion |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Wartet auf Anwender | Anwender | Anwender hat den erneuten Kopplungstest mit HACS 0.5.9 angekündigt. Ergebnis abwarten. Display-Timer stoppt Wiedergabe (NG #58). | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | HA 0.5.9 (HACS) |
+| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Anwender bestätigt | Maintainer | Kopplung von zwei NG-Boxen bestätigt. Getrennter Wunsch: Abschalten nach Ablauf des Display-Timers; gewünschte Auswahl pro Start oder pro Box klären. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | HA 0.5.9 (HACS) |
 
 ## Feature Requests
 
 | Issue | Thema | Typ | Status | Wartet auf | Nächster Schritt | PR | Bestätigte Testversion |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Wartet auf Anwender | Anwender | Anwender hat den erneuten Kopplungstest mit HACS 0.5.9 angekündigt. Ergebnis abwarten. Display-Timer stoppt Wiedergabe (NG #58). | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | HA 0.5.9 (HACS) |
+| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Anwender bestätigt | Maintainer | Kopplung von zwei NG-Boxen bestätigt. Getrennter Wunsch: Abschalten nach Ablauf des Display-Timers; gewünschte Auswahl pro Start oder pro Box klären. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | HA 0.5.9 (HACS) |
 
 ## Offene Pull Requests
 
