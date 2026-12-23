@@ -162,6 +162,9 @@
           "succeeded": "Erfolgreich",
           "failed": "Fehlgeschlagen"
         }
+      },
+      "playback_sleep_timer_ends_at": {
+        "name": "Wiedergabe endet um"
       }
     },
     "select": {
@@ -204,6 +207,9 @@
       },
       "app_time_limit_sun": {
         "name": "App-Zeitlimit Sonntag"
+      },
+      "playback_sleep_timer": {
+        "name": "Schlaf-Timer (Wiedergabe stoppen)"
       }
     }
   },

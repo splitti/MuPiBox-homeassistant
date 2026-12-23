@@ -162,6 +162,9 @@
           "succeeded": "Succeeded",
           "failed": "Failed"
         }
+      },
+      "playback_sleep_timer_ends_at": {
+        "name": "Playback stops at"
       }
     },
     "select": {
@@ -204,6 +207,9 @@
       },
       "app_time_limit_sun": {
         "name": "App time limit Sunday"
+      },
+      "playback_sleep_timer": {
+        "name": "Sleep timer (stop playback)"
       }
     }
   },

@@ -43,6 +43,7 @@ class MuPiBoxData:
     library: list[dict[str, Any]] = field(default_factory=list)
     update: dict[str, Any] = field(default_factory=dict)
     sleep_timer: dict[str, Any] = field(default_factory=dict)
+    playback_sleep_timer: dict[str, Any] = field(default_factory=dict)
     parental_app_time: dict[str, Any] = field(default_factory=dict)
     app_time_settings: dict[str, int] = field(default_factory=dict)
     user_profiles: dict[str, Any] = field(default_factory=dict)
@@ -126,6 +127,13 @@ class MuPiBoxCoordinator(DataUpdateCoordinator[MuPiBoxData]):
                 except MuPiBoxApiError as err:
                     _LOGGER.warning("Could not read power-off timer: %s", err)
 
+            playback_sleep_timer: dict[str, Any] = {}
+            if self._is_v1 and "playback_sleep_timer" in info.get("capabilities", []):
+                try:
+                    playback_sleep_timer = await self.api.async_get_playback_sleep_timer()
+                except MuPiBoxApiError as err:
+                    _LOGGER.warning("Could not read sleep timer: %s", err)
+
             parental_app_time: dict[str, Any] = {}
             if self._is_v1 and "parental_app_time" in info.get("capabilities", []):
                 try:
@@ -198,6 +206,7 @@ class MuPiBoxCoordinator(DataUpdateCoordinator[MuPiBoxData]):
             library=library,
             update=update,
             sleep_timer=sleep_timer,
+            playback_sleep_timer=playback_sleep_timer,
             parental_app_time=parental_app_time,
             app_time_settings=app_time_settings,
             user_profiles=user_profiles,

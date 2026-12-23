@@ -24,6 +24,10 @@ async def async_setup_entry(
             and "power" in entry.data.get("scopes", [])):
         async_add_entities([MuPiBoxSleepTimerNumber(entry)])
     if (entry.data.get("protocol") == "ha_v1"
+            and "playback_sleep_timer" in info.get("capabilities", [])
+            and "control" in entry.data.get("scopes", [])):
+        async_add_entities([MuPiBoxPlaybackSleepTimerNumber(entry)])
+    if (entry.data.get("protocol") == "ha_v1"
             and "parental_app_time_settings" in info.get("capabilities", [])
             and "parental_settings" in entry.data.get("scopes", [])):
         async_add_entities([MuPiBoxAppTimeLimitNumber(entry, day) for day in WEEKDAYS])
@@ -56,6 +60,32 @@ class MuPiBoxSleepTimerNumber(MuPiBoxEntity, NumberEntity):
         if type(value) not in (int, float) or int(value) != value or not 0 <= value <= MAX_SLEEP_TIMER_MINUTES:
             raise ValueError("Timer must be a whole number of minutes (0..720)")
         await box_call(self.api.async_set_sleep_timer(int(value)))
+        await self.coordinator.async_request_refresh()
+
+
+class MuPiBoxPlaybackSleepTimerNumber(MuPiBoxSleepTimerNumber):
+    """Minutes until playback ends; the box stays on."""
+
+    _attr_translation_key = "playback_sleep_timer"
+    _attr_icon = "mdi:sleep"
+
+    def __init__(self, entry: MuPiBoxConfigEntry) -> None:
+        MuPiBoxEntity.__init__(self, entry, "playback_sleep_timer_minutes")
+
+    @property
+    def available(self) -> bool:
+        timer = self.coordinator.data.playback_sleep_timer
+        return MuPiBoxEntity.available.fget(self) and bool(timer.get("available"))
+
+    @property
+    def native_value(self) -> int | None:
+        timer = self.coordinator.data.playback_sleep_timer
+        return remaining_minutes(timer) if timer else None
+
+    async def async_set_native_value(self, value: float) -> None:
+        if type(value) not in (int, float) or int(value) != value or not 0 <= value <= MAX_SLEEP_TIMER_MINUTES:
+            raise ValueError("Timer must be a whole number of minutes (0..720)")
+        await box_call(self.api.async_set_playback_sleep_timer(int(value)))
         await self.coordinator.async_request_refresh()
 
 

@@ -30,6 +30,14 @@ def normalize_sleep_timer(raw: Any) -> dict[str, Any]:
     return {"active": True, "ends_at": ends_at, "remaining_s": remaining_s}
 
 
+def normalize_playback_sleep_timer(raw: Any) -> dict[str, Any]:
+    """The sleep timer that only ends playback; unavailable without parental control."""
+    timer = normalize_sleep_timer(raw)
+    if type(raw.get("available")) is not bool:
+        raise ValueError("Missing or invalid playback_sleep_timer.available")
+    return {**timer, "available": raw["available"]}
+
+
 def remaining_minutes(timer: Mapping[str, Any]) -> int:
     """Display a countdown rounded upward to a whole minute (0 also means stop)."""
     if not timer.get("active"):

@@ -11,6 +11,13 @@ spec.loader.exec_module(contract)
 
 
 class SleepTimerContractTests(unittest.TestCase):
+    def test_playback_timer_reports_availability(self):
+        raw = {"available": False, "active": False, "ends_at": None, "remaining_s": 0}
+        self.assertFalse(contract.normalize_playback_sleep_timer(raw)["available"])
+        del raw["available"]
+        with self.assertRaises(ValueError):
+            contract.normalize_playback_sleep_timer(raw)
+
     def test_inactive_timer(self):
         timer = contract.normalize_sleep_timer({"active": False, "ends_at": None, "remaining_s": 0})
         self.assertEqual(contract.remaining_minutes(timer), 0)

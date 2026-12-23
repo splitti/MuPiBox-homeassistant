@@ -58,6 +58,8 @@ async def async_setup_entry(
         ]
         if "sleep_timer" in entry.runtime_data.coordinator.data.info.get("capabilities", []):
             entities.append(MuPiBoxSleepTimerEndSensor(entry))
+        if "playback_sleep_timer" in entry.runtime_data.coordinator.data.info.get("capabilities", []):
+            entities.append(MuPiBoxPlaybackSleepTimerEndSensor(entry))
         if "parental_app_time" in entry.runtime_data.coordinator.data.info.get("capabilities", []):
             entities.extend(MuPiBoxAppTimeSensor(entry, key) for key in ("used_seconds_today", "remaining_seconds_today", "extension_minutes", "limit_minutes"))
         if "users" in entry.runtime_data.coordinator.data.info.get("capabilities", []):
@@ -425,6 +427,26 @@ class MuPiBoxSleepTimerEndSensor(MuPiBoxEntity, SensorEntity):
     @property
     def native_value(self):
         timer = self.coordinator.data.sleep_timer
+        return end_datetime(timer) if timer else None
+
+
+class MuPiBoxPlaybackSleepTimerEndSensor(MuPiBoxEntity, SensorEntity):
+    """Time at which the sleep timer ends playback."""
+
+    _attr_translation_key = "playback_sleep_timer_ends_at"
+    _attr_icon = "mdi:sleep"
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    def __init__(self, entry: MuPiBoxConfigEntry) -> None:
+        super().__init__(entry, "playback_sleep_timer_ends_at")
+
+    @property
+    def available(self) -> bool:
+        return super().available and bool(self.coordinator.data.playback_sleep_timer.get("available"))
+
+    @property
+    def native_value(self):
+        timer = self.coordinator.data.playback_sleep_timer
         return end_datetime(timer) if timer else None
 
 
