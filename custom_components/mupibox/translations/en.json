@@ -182,7 +182,7 @@
     },
     "number": {
       "sleep_timer": {
-        "name": "Sleep timer"
+        "name": "Shutdown timer"
       },
       "app_time_limit_mon": {
         "name": "App time limit Monday"

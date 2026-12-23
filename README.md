@@ -70,7 +70,7 @@ If the integration does not appear immediately in HACS, refresh HACS's catalog a
 | Check update availability | Diagnostic binary sensor via secure `/update` endpoint |
 | Display a message or make a TTS announcement | Additional **`notify`** permission |
 | Reboot or shut down the box | Additional **`power`** permission |
-| Power-off timer (0–720 minutes; `0` cancels) and “Power off at” sensor | Only when firmware advertises `sleep_timer`. Setting requires `power`; reading the end timestamp requires `read` |
+| Shutdown timer (formerly “Sleep timer”; 0–720 minutes; `0` cancels; switches the box off) and “Power off at” sensor | Only when firmware advertises `sleep_timer`. Setting requires `power`; reading the end timestamp requires `read` |
 | App playtime: used and remaining seconds, configured limit and bonus minutes, active/exhausted status | Requires `parental_app_time`; read-only scope is sufficient |
 | Add 15/30 minutes or reset today’s app playtime | Requires `parental_app_time` and explicit `parental_control` permission |
 | Active user profile | Requires `users` (Classic; only while profiles are enabled) |
