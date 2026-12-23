@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.10b1 (test version)
 
 - Rename the timer entity from "Sleep timer" to "Shutdown timer" (German stays "Ausschalt-Timer"): it switches the box off, it does not only stop playback. Entity IDs, unique IDs, automations and dashboards of existing installations keep working; only the displayed name changes.
 - Fix the "Network reachable" sensor of MuPiBox NG boxes paired with the secure protocol: it always showed "disconnected". It now follows the address and Wi-Fi fields the box already sends, the same rule the box uses for its own status.
