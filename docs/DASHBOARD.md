@@ -27,7 +27,7 @@ After [official HACS installation](../README.md), new MuPiBox Classic/NG devices
 | Player, battery, network/Wi-Fi, system diagnostics, operating state, audio output, display screenshot | Yes, when reported/supported by the box |
 | Display message / spoken announcement | Only when pairing includes the optional `notify` scope |
 | Reboot / shutdown | Only when pairing includes the optional `power` scope |
-| Power-off timer / “Power off at” | Only if the firmware advertises `sleep_timer`; changing it also requires `power` |
+| Shutdown timer / “Power off at” | Only if the firmware advertises `sleep_timer`; changing it also requires `power` |
 | Per-provider status | `provider_status` and the advertised provider list; configuration and connection states differ |
 | Saved favorites in the media browser | Only with the `favorites` capability |
 | App-time sensors and status | Only with the `parental_app_time` capability |
@@ -449,7 +449,7 @@ cards:
 ```
 
 
-## Optional power-off timer card (secure v1)
+## Optional shutdown timer card (secure v1)
 
 If the box advertises `sleep_timer`, add a native Entities card with the **Power off at** timestamp sensor and, when paired with `power`, the editable number entity:
 
