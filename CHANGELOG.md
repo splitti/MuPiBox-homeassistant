@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix the "Network reachable" sensor of MuPiBox NG boxes paired with the secure protocol: it always showed "disconnected". It now follows the address and Wi-Fi fields the box already sends, the same rule the box uses for its own status.
+
 ## 0.5.9
 
 - Distinguish an unreachable MuPiBox, missing local pairing approval, and other rejected requests during secure setup and permission changes.

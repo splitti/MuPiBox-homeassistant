@@ -182,7 +182,12 @@ class MuPiBoxV1Client(MuPiBoxApiClient):
             return {}
         signal = device.get("wifi_signal_dbm")
         battery = device.get("battery_percent")
+        address = device.get("ip_address")
         return {
+            # The v1 state has no "online" field. The box sends an address
+            # when an interface is up with one (the same rule as "online" in
+            # its local status), and a Wi-Fi signal only while Wi-Fi is up.
+            "online": (isinstance(address, str) and bool(address)) or isinstance(signal, (int, float)),
             "wifi": {
                 "connected": isinstance(signal, (int, float)),
                 "signal_dbm": signal,
