@@ -8,19 +8,19 @@ Automatisch aus öffentlichen GitHub-Daten erzeugt. Ein Testrelease ist keine St
 
 | Issue | Thema | Typ | Status | Wartet auf | Nächster Schritt | PR | Bestätigte Testversion |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Anwender bestätigt | Maintainer | Kopplung von zwei NG-Boxen bestätigt. NG-Entwurf #103 greift das gewünschte Herunterfahren nach dem Display-Timer auf. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | HA 0.5.9 (HACS) |
+| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Im Testrelease | Anwender | Lautstärke-Rundung (MuPiBox NG #98) ist in 1.1.3-test.2; Integration 0.5.10b1 (Pre-Release) korrigiert „Netzwerk erreichbar“ und benennt den Ausschalt-Timer eindeutig. Anwender um Test gebeten. | [#7](https://github.com/splitti/MuPiBox-homeassistant/pull/7) | 1.1.3-test.2 / HA 0.5.10b1 |
 
 ## Bugs
 
 | Issue | Thema | Typ | Status | Wartet auf | Nächster Schritt | PR | Bestätigte Testversion |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Anwender bestätigt | Maintainer | Kopplung von zwei NG-Boxen bestätigt. NG-Entwurf #103 greift das gewünschte Herunterfahren nach dem Display-Timer auf. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | HA 0.5.9 (HACS) |
+| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Im Testrelease | Anwender | Lautstärke-Rundung (MuPiBox NG #98) ist in 1.1.3-test.2; Integration 0.5.10b1 (Pre-Release) korrigiert „Netzwerk erreichbar“ und benennt den Ausschalt-Timer eindeutig. Anwender um Test gebeten. | [#7](https://github.com/splitti/MuPiBox-homeassistant/pull/7) | 1.1.3-test.2 / HA 0.5.10b1 |
 
 ## Feature Requests
 
 | Issue | Thema | Typ | Status | Wartet auf | Nächster Schritt | PR | Bestätigte Testversion |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Anwender bestätigt | Maintainer | Kopplung von zwei NG-Boxen bestätigt. NG-Entwurf #103 greift das gewünschte Herunterfahren nach dem Display-Timer auf. | [#6](https://github.com/splitti/MuPiBox-homeassistant/pull/6) | HA 0.5.9 (HACS) |
+| [#5](https://github.com/splitti/MuPiBox-homeassistant/issues/5) | Nicht funktionabel | Bug + Feature | Im Testrelease | Anwender | Lautstärke-Rundung (MuPiBox NG #98) ist in 1.1.3-test.2; Integration 0.5.10b1 (Pre-Release) korrigiert „Netzwerk erreichbar“ und benennt den Ausschalt-Timer eindeutig. Anwender um Test gebeten. | [#7](https://github.com/splitti/MuPiBox-homeassistant/pull/7) | 1.1.3-test.2 / HA 0.5.10b1 |
 
 ## Offene Pull Requests
 
