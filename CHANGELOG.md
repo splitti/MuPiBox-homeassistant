@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.11b1 (test version)
+
+- New sleep timer for playback: a number entity sets the minutes, a sensor shows the end. Playback fades out and stops, the box stays on. The shutdown timer is unchanged. Needs MuPiBox NG 1.2.0-test.22 or newer; older versions do not get the new entities.
+
 ## 0.5.10b1 (test version)
 
 - Rename the timer entity from "Sleep timer" to "Shutdown timer" (German stays "Ausschalt-Timer"): it switches the box off, it does not only stop playback. Entity IDs, unique IDs, automations and dashboards of existing installations keep working; only the displayed name changes.
